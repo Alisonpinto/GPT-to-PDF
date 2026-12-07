@@ -58,24 +58,24 @@ const trustChips = [
   'No login required',
   'No Chrome extension',
   'Works on mobile',
-  'Formatting preserved',
-  'Private & secure'
+  'Supports code, tables & math',
+  'Public share links only'
 ];
 
 const comparisonRows = [
   {
     feature: 'Formatting quality',
-    gpt: 'High - preserves styles and structure',
-    print: 'Often broken or inconsistent'
+    gpt: 'Formats supported conversation content',
+    print: 'Depends on the browser and page layout'
   },
   {
     feature: 'Code blocks',
     gpt: 'Rendered and syntax-friendly',
-    print: 'Often clipped or misformatted'
+    print: 'May be clipped by print layout'
   },
   {
     feature: 'Equations',
-    gpt: 'Preserved as readable math',
+    gpt: 'Supports common math notation',
     print: 'May render poorly'
   },
   {
@@ -90,7 +90,7 @@ const comparisonRows = [
   },
   {
     feature: 'Ease of export',
-    gpt: 'One-click export flow',
+    gpt: 'Paste a link, generate, download',
     print: 'Multiple dialog steps'
   }
 ];
@@ -140,11 +140,11 @@ const privacyChecks = [
   'Public share links only',
   'No ChatGPT login',
   'No browser extension',
-  'No persistent chat storage'
+  'See Privacy Policy for data handling'
 ];
 
 export default function Page() {
-  const seoContent = `Save time and keep your AI conversations organized with GPTtoPDF. Paste a ChatGPT conversation or shared link and download a clean PDF that preserves headings, lists, code blocks, equations, and tables. No login, no extension — works on desktop and mobile.`;
+  const seoContent = `Browser print can include interface elements and depends on the page layout. GPTtoPDF uses the shared conversation to build a document instead. Use it when you want a readable reference for study notes, code examples, or a discussion you need to revisit.`;
 
   const websiteLd = {
     '@context': 'https://schema.org',
@@ -152,7 +152,7 @@ export default function Page() {
     name: 'GPTtoPDF',
     url: siteUrl,
     description:
-      'Convert ChatGPT conversations and shared links into clean PDFs instantly. Preserve formatting, code blocks, equations, and tables. Free, no login, works on mobile.'
+      'Convert public ChatGPT share links into downloadable PDFs with support for common formatting, code, math, and tables. No converter signup or extension is required.'
   };
 
   const organizationLd = {
@@ -197,11 +197,11 @@ export default function Page() {
             <div className="hero-badge">FREE • NO LOGIN • MOBILE FRIENDLY</div>
 
             <div className="hero-copy">
-              <h1 className="hero-headline">Convert ChatGPT Links & Conversations to PDF</h1>
+              <h1 className="hero-headline">Convert a ChatGPT shared link to PDF</h1>
 
               <p className="hero-subtext">
                 GPTtoPDF converts a public ChatGPT share link into a downloadable PDF.
-                Paste an HTTPS link and get a readable export with headings, code blocks,
+                Paste a public HTTPS share link and get a readable export with headings, code blocks,
                 equations, and tables formatted where supported. No login or extension required.
               </p>
             </div>
@@ -297,7 +297,7 @@ export default function Page() {
           </div>
 
           <p className="how-note">
-            GPTtoPDF accepts public HTTPS share links from supported ChatGPT domains. It does not accept private conversations, account logins, uploaded files, or arbitrary web pages.
+            GPTtoPDF accepts public HTTPS share links from supported ChatGPT domains. Check that the conversation is suitable for public sharing before creating a link. Private conversations, account logins, uploaded files, and arbitrary web pages are not supported.{' '}<Link href="/how-to-use" className="link">Read the step-by-step guide.</Link>
           </p>
         </section>
 
