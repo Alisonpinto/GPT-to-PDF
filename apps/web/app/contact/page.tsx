@@ -48,7 +48,7 @@ export default function ContactPage() {
     <div>
       <Navbar />
 
-      <main className="pt-6 pb-16">
+      <main className="w-full min-w-0 overflow-x-clip pt-6 pb-16">
         <nav aria-label="Breadcrumb" className="px-4 mt-4 mb-6">
           <div className="max-w-3xl mx-auto text-sm text-slate-500 font-medium flex items-center gap-2">
             <Link href="/" className="hover:text-slate-900 transition-colors">Home</Link>
@@ -57,8 +57,8 @@ export default function ContactPage() {
           </div>
         </nav>
 
-        <section aria-labelledby="contact-heading" className="px-4">
-          <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
+        <section aria-labelledby="contact-heading" className="w-full min-w-0 px-4">
+          <div className="box-border w-full max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 md:p-10 shadow-sm">
             <h1 id="contact-heading" className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-8">Contact</h1>
 
             <div className="space-y-8 text-slate-600 leading-relaxed md:text-lg">
@@ -66,12 +66,12 @@ export default function ContactPage() {
                 Whether you have a question, found a bug, or want to suggest a new feature, we would like to hear from you.
               </p>
               
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6">
+              <div className="box-border w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-6">
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Email Support</h2>
-                <p className="text-slate-900 font-medium text-lg">
-                  <a href="mailto:prafulmohite2006@gmail.com" className="text-blue-700 hover:underline">prafulmohite2006@gmail.com</a>
+                <p className="text-slate-900 font-medium text-lg leading-relaxed">
+                  <a href="mailto:prafulmohite2006@gmail.com" className="block max-w-full leading-relaxed [overflow-wrap:break-word] [word-break:break-word] text-blue-700 hover:underline">prafulmohite2006@gmail.com</a>
                 </p>
-                <p className="text-sm mt-3 text-slate-500">
+                <p className="text-sm mt-3 leading-relaxed text-slate-500">
                   We aim to respond to all inquiries within 48 hours.
                 </p>
               </div>
