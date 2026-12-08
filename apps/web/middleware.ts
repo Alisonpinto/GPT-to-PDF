@@ -3,6 +3,10 @@ import { NextRequest, NextResponse } from 'next/server';
 const CANONICAL_HOST = 'www.gpttopdf.site';
 
 export function middleware(request: NextRequest) {
+  if (process.env.NODE_ENV !== 'production') {
+    return NextResponse.next();
+  }
+
   const url = request.nextUrl.clone();
   const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || url.host)
     .split(',')[0]

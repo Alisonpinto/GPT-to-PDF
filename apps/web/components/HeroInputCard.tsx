@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { parseContentDispositionFileName } from '../lib/pdf-filename';
+import SupportModal from './SupportModal';
 
 function getBrowserName() {
   if (typeof window === 'undefined') return 'Unknown';
@@ -111,6 +112,7 @@ export default function HeroInputCard() {
   const [showExtendedWaitNotice, setShowExtendedWaitNotice] = useState(false);
   const [exportStats, setExportStats] = useState<ExportStats | null>(null);
   const [kittenMessage, setKittenMessage] = useState(KITTEN_MESSAGES[0]);
+  const [showSupportModal, setShowSupportModal] = useState(false);
   const mountedRef = useRef(true);
   const requestControllerRef = useRef<AbortController | null>(null);
 
@@ -187,7 +189,7 @@ export default function HeroInputCard() {
     }
   };
 
-  const generate = async () => {
+  const generate = (openSupportModal = true) => {
     setError(null);
     const trimmed = url.trim();
     setUrl(trimmed);
@@ -196,6 +198,17 @@ export default function HeroInputCard() {
       return;
     }
 
+    if (loading) return;
+
+    if (openSupportModal) {
+      setShowSupportModal(true);
+    } else {
+      void startGeneration();
+    }
+  };
+
+  const startGeneration = async () => {
+    const trimmed = url.trim();
     if (loading) return;
 
     const controller = new AbortController();
@@ -280,6 +293,24 @@ export default function HeroInputCard() {
     }
   };
 
+  const handleDonationPlaceholder = (amount: number) => {
+    console.info(`Donation checkout placeholder: selected ₹${amount}.`);
+  };
+
+  const handleDonation = (amount: number) => {
+    setShowSupportModal(false);
+    if (amount > 0) {
+      handleDonationPlaceholder(amount);
+    } else {
+      console.info('No donation selected; checkout skipped.');
+    }
+  };
+
+  const downloadFromSupportModal = () => {
+    setShowSupportModal(false);
+    void startGeneration();
+  };
+
   return (
     <div className="hero-input-wrap">
       {/* ── URL input row ── */}
@@ -313,7 +344,7 @@ export default function HeroInputCard() {
           </button>
           <button
             type="button"
-            onClick={generate}
+            onClick={() => generate()}
             className={`btn-primary hero-btn-generate ${loading ? 'btn-loading' : ''}`}
             disabled={loading}
             aria-busy={loading}
@@ -355,7 +386,7 @@ export default function HeroInputCard() {
               <button
                 onClick={() => {
                   setError(null);
-                  void generate();
+                  generate(false);
                 }}
                 className="banner-retry"
               >
@@ -416,6 +447,13 @@ export default function HeroInputCard() {
           )}
         </div>
       )}
+
+      <SupportModal
+        open={showSupportModal}
+        onClose={() => setShowSupportModal(false)}
+        onDonate={handleDonation}
+        onDownload={downloadFromSupportModal}
+      />
 
       <style>{`
         /* ── Hero layout ── */
