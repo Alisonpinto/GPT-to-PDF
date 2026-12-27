@@ -6,8 +6,10 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 import { validateChatGptShareUrl } from '../../../lib/validate-url';
-import { CHAT_PAGE_TOO_LARGE_REASON, fetchChatPage } from '../../../lib/fetch-chat';
-import { parseChatHtmlDetailed } from '../../../lib/parse-chat';
+import {
+  RETRIEVAL_DEADLINE_MS,
+  retrieveCanonicalConversation
+} from '../../../lib/conversation-retrieval';
 import { createPdfDeadline, generatePdf } from '../../../lib/generate-pdf';
 import { incrementPdfGenerationStats } from '../../../lib/pdf-stats';
 import { scheduleAfterResponse } from '../../../lib/after-request';
@@ -46,17 +48,25 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   const userAgent = getUserAgent(req);
   const fingerprint = getRequestFingerprint(ip, userAgent);
-  const country = req.headers.get('x-vercel-ip-country') || 'Unknown';
-  const city = req.headers.get('x-vercel-ip-city') || 'Unknown';
+  // Geography stays unavailable until the hosting provider documents trusted,
+  // edge-sanitized location headers.
+  const country = 'Unknown';
+  const city = 'Unknown';
   const referrer = req.headers.get('referer') || 'Direct';
   const errorResponse = (status: number, payload: Record<string, unknown>, headers?: Record<string, string>) =>
     jsonError(status, payload, {
       ...(headers || {}),
       'X-Request-Id': pipeline.correlationId
     });
+  const cancelledResponse = () => errorResponse(499, {
+    error: true,
+    code: 'REQUEST_CANCELLED',
+    message: 'Request was cancelled'
+  });
 
   pipeline.start('request_received');
   pipeline.complete('request_received');
+  if (req.signal.aborted) return cancelledResponse();
 
   const recordExportEvent = (
     success: boolean,
@@ -91,15 +101,25 @@ export async function POST(req: NextRequest) {
     success: rateLimit.success,
     status: rateLimit.success ? 200 : 429
   });
+  if (req.signal.aborted) return cancelledResponse();
+
   if (!rateLimit.success) {
+    if (rateLimit.unavailable) {
+      return errorResponse(503, {
+        error: true,
+        code: 'RATE_LIMIT_UNAVAILABLE',
+        message: 'Service temporarily unavailable. Please try again.'
+      }, {
+        'Retry-After': '30'
+      });
+    }
+
     logSecurityEvent('warn', 'RATE_LIMIT_EXCEEDED', {
       route: '/api/generate-pdf',
       ip,
       limit: rateLimit.limit,
       remaining: rateLimit.remaining
     });
-    recordExportEvent(false, 'Rate Limited', 'rate_limiting', 429);
-
     return errorResponse(
       429,
       { error: 'Rate limit exceeded' },
@@ -112,7 +132,9 @@ export async function POST(req: NextRequest) {
   }
 
   pipeline.start('request_validation');
-  const bodyResult = await readJsonBodyWithLimit(req, MAX_REQUEST_BODY_BYTES);
+  const bodyResult = await readJsonBodyWithLimit(req, MAX_REQUEST_BODY_BYTES, req.signal);
+  if (bodyResult.cancelled || req.signal.aborted) return cancelledResponse();
+
   if (!bodyResult.ok) {
     pipeline.fail('request_validation', { errorCode: bodyResult.tooLarge ? 'PAYLOAD_TOO_LARGE' : 'INVALID_REQUEST_BODY' }, 'warn');
     if (bodyResult.tooLarge) {
@@ -121,7 +143,6 @@ export async function POST(req: NextRequest) {
         ip,
         maxBytes: MAX_REQUEST_BODY_BYTES
       });
-      recordExportEvent(false, 'Payload Too Large', 'payload_validation', 413);
       return errorResponse(413, { error: 'Payload too large' });
     }
 
@@ -129,7 +150,6 @@ export async function POST(req: NextRequest) {
       route: '/api/generate-pdf',
       ip
     });
-    recordExportEvent(false, 'Invalid Request Body', 'payload_validation', 400);
     return errorResponse(400, { error: 'Invalid request body' });
   }
 
@@ -141,26 +161,13 @@ export async function POST(req: NextRequest) {
       ip,
       reason: 'schema_validation_failed'
     });
-    recordExportEvent(false, 'Invalid Request Body', 'payload_validation', 400);
     return errorResponse(400, { error: 'Invalid request body' });
   }
   pipeline.complete('request_validation', { status: 200 });
 
-  pipeline.start('concurrency_check');
-  const slot = await acquirePdfConcurrencySlot();
-  pipeline.complete('concurrency_check', { success: slot.acquired, status: slot.acquired ? 200 : 503 });
-  if (!slot.acquired) {
-    logSecurityEvent('warn', 'SERVER_BUSY', {
-      route: '/api/generate-pdf',
-      ip
-    });
-    recordExportEvent(false, 'Server Busy', 'concurrency_limits', 503);
-    return errorResponse(503, { error: 'Server busy. Try again shortly.' });
-  }
-
+  let releaseSlot: (() => Promise<void>) | null = null;
   try {
     const urlInput = parsedBody.data.url;
-
     const valid = validateChatGptShareUrl(urlInput);
     if ('reason' in valid) {
       logSecurityEvent('warn', 'INVALID_CHAT_URL', {
@@ -168,10 +175,11 @@ export async function POST(req: NextRequest) {
         ip,
         reason: valid.reason
       });
-      recordExportEvent(false, 'Invalid URL', 'url_validation', 400);
       return errorResponse(400, { error: valid.reason });
     }
 
+    if (req.signal.aborted) return cancelledResponse();
+
     if (deadline.remainingMs() <= 0) {
       logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
         route: '/api/generate-pdf',
@@ -184,160 +192,81 @@ export async function POST(req: NextRequest) {
         error: true,
         message: 'This conversation is too large to safely export within the time limit. Try a shorter conversation.'
       });
+    }
+
+    pipeline.start('concurrency_check');
+    const slot = await acquirePdfConcurrencySlot();
+    pipeline.complete('concurrency_check', { success: slot.acquired, status: slot.acquired ? 200 : 503 });
+    if (slot.acquired) releaseSlot = slot.release;
+    if (req.signal.aborted) return cancelledResponse();
+
+    if (!slot.acquired) {
+      logSecurityEvent('warn', 'SERVER_BUSY', {
+        route: '/api/generate-pdf',
+        ip
+      });
+      recordExportEvent(false, 'Server Busy', 'concurrency_limits', 503);
+      return errorResponse(503, { error: 'Server busy. Try again shortly.' });
     }
 
     pipeline.start('chat_page_fetch');
-    const fetched = await fetchChatPage(valid.url, Math.min(12000, deadline.remainingMs()), { signal: req.signal });
+    const retrieved = await retrieveCanonicalConversation(valid.url, {
+      signal: req.signal,
+      deadlineMs: Math.min(RETRIEVAL_DEADLINE_MS, deadline.remainingMs())
+    });
+    if (req.signal.aborted) return cancelledResponse();
 
-    if ('reason' in fetched) {
+    if (!retrieved.ok) {
       pipeline.fail('chat_page_fetch', {
-        errorCode: fetched.category,
-        httpStatus: fetched.status || undefined,
-        retryAttempt: fetched.attempt,
-        retriesExhausted: fetched.retriesExhausted
+        errorCode: retrieved.code,
+        httpStatus: retrieved.httpStatus,
+        upstreamStatus: retrieved.upstreamStatus
       });
-      const tooLarge = fetched.status === 413;
-      const fetchStatus = fetched.status || (
-        fetched.category === 'UPSTREAM_TIMEOUT' ? 504 :
-          fetched.category === 'ACCESS_DENIED' ? 403 :
-            fetched.category === 'RESOURCE_NOT_FOUND' ? 404 :
-              fetched.category === 'INVALID_URL' ? 400 : 502
-      );
-      const fetchMessage = fetched.category === 'ACCESS_DENIED'
-        ? 'This shared conversation is not accessible.'
-        : fetched.category === 'RESOURCE_NOT_FOUND'
-          ? 'This shared conversation was not found or has expired.'
-          : fetched.category === 'UPSTREAM_RATE_LIMITED'
-            ? 'ChatGPT is temporarily rate limiting requests. Please try again shortly.'
-            : fetched.category === 'UPSTREAM_TIMEOUT'
-              ? 'ChatGPT took too long to respond. Please try again.'
-              : fetched.category === 'UPSTREAM_UNAVAILABLE'
-                ? 'ChatGPT is temporarily unavailable. Please try again shortly.'
-                : fetched.category === 'RESPONSE_TOO_LARGE'
-                  ? CHAT_PAGE_TOO_LARGE_REASON
-                  : 'Unable to fetch the shared conversation.';
       logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
         route: '/api/generate-pdf',
-        stage: 'fetch_chat_page',
-        status: fetched.status,
-        reason: fetched.reason,
-        category: fetched.category,
-        attempt: fetched.attempt,
-        retriesExhausted: fetched.retriesExhausted,
-        durationMs: fetched.durationMs,
+        stage: 'conversation_retrieval',
+        reason: retrieved.code,
+        status: retrieved.upstreamStatus,
         ip
       });
-      recordExportEvent(false, fetched.category, 'fetch_chat_page', tooLarge ? 413 : fetchStatus);
-      return errorResponse(tooLarge ? 413 : fetchStatus, {
+      recordExportEvent(false, retrieved.code, 'conversation_retrieval', retrieved.httpStatus);
+      return errorResponse(retrieved.httpStatus, {
         error: true,
-        code: tooLarge ? 'CHAT_PAGE_TOO_LARGE' : fetched.category,
-        message: fetchMessage
+        code: retrieved.code,
+        message: retrieved.message
       });
     }
-    pipeline.complete('chat_page_fetch', { httpStatus: fetched.status, retryAttempt: fetched.attempts });
-    pipeline.start('upstream_response_validation');
-    pipeline.complete('upstream_response_validation', {
-      httpStatus: fetched.status,
-      contentType: fetched.contentType,
-      bytes: fetched.bytes
+
+    pipeline.complete('chat_page_fetch', {
+      httpStatus: retrieved.upstreamStatus,
+      bytes: retrieved.upstreamBytes
     });
-
-    if (deadline.remainingMs() <= 0) {
-      logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
-        route: '/api/generate-pdf',
-        stage: 'deadline',
-        reason: 'export_deadline_exceeded',
-        ip
-      });
-      recordExportEvent(false, 'Export exceeded the safe execution budget', 'deadline', 504);
-      return errorResponse(504, {
-        error: true,
-        message: 'This conversation is too large to safely export within the time limit. Try a shorter conversation.'
-      });
-    }
-
     pipeline.start('page_classification');
+    pipeline.complete('page_classification', { classification: 'VALID_CONVERSATION' });
     pipeline.start('html_parsing');
+    pipeline.complete('html_parsing', {
+      strategy: retrieved.diagnostics.successfulStrategy,
+      extractedMessageCount: retrieved.diagnostics.extractedMessageCount,
+      durationMs: retrieved.parsingDurationMs
+    });
     pipeline.start('message_extraction');
+    pipeline.complete('message_extraction', {
+      extractedMessageCount: retrieved.diagnostics.extractedMessageCount
+    });
     pipeline.start('content_normalization');
-    const parsed = parseChatHtmlDetailed(fetched.html, {
-      upstreamStatus: fetched.status,
-      contentType: fetched.contentType
+    pipeline.complete('content_normalization', {
+      partialExtraction: retrieved.diagnostics.partialExtraction
     });
-    logSecurityEvent('info', 'CHAT_PAGE_PARSE_DIAGNOSTICS', {
-      route: '/api/generate-pdf',
-      ip,
-      ...parsed.diagnostics
-    });
-    const parseStageMetadata = {
-      classification: parsed.classification,
-      strategy: parsed.diagnostics.successfulStrategy,
-      extractedMessageCount: parsed.diagnostics.extractedMessageCount,
-      partialExtraction: parsed.diagnostics.partialExtraction
-    };
-    if (!parsed.ok) {
-      pipeline.fail('page_classification', { errorCode: parsed.errorCode, classification: parsed.classification });
-      pipeline.fail('html_parsing', parseStageMetadata);
-      pipeline.fail('message_extraction', parseStageMetadata);
-      pipeline.fail('content_normalization', parseStageMetadata);
-    } else {
-      pipeline.complete('page_classification', { classification: parsed.classification });
-      pipeline.complete('html_parsing', {
-        strategy: parsed.diagnostics.successfulStrategy,
-        extractedMessageCount: parsed.diagnostics.extractedMessageCount
-      });
-      pipeline.complete('message_extraction', {
-        extractedMessageCount: parsed.diagnostics.extractedMessageCount
-      });
-      pipeline.complete('content_normalization', {
-        partialExtraction: parsed.diagnostics.partialExtraction
-      });
-    }
-    if (deadline.remainingMs() <= 0) {
-      logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
-        route: '/api/generate-pdf',
-        stage: 'deadline',
-        reason: 'export_deadline_exceeded_during_parse',
-        ip
-      });
-      recordExportEvent(false, 'Export exceeded the safe execution budget', 'deadline', 504);
-      return errorResponse(504, {
-        error: true,
-        message: 'This conversation is too large to safely export within the time limit. Try a shorter conversation.'
-      });
-    }
-
-    if (!parsed.ok) {
-      logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
-        route: '/api/generate-pdf',
-        stage: 'parse_chat_html',
-        reason: parsed.diagnostics.failureClassification || parsed.classification,
-        classification: parsed.classification,
-        ip
-      });
-      const status = parsed.classification === 'AUTH_REQUIRED'
-        ? 401
-        : parsed.classification === 'ACCESS_DENIED' || parsed.classification === 'CAPTCHA_OR_CHALLENGE'
-          ? 403
-          : parsed.classification === 'EXPIRED_OR_UNAVAILABLE'
-            ? 410
-            : 422;
-      recordExportEvent(false, parsed.classification, 'parse_chat_html', status);
-      return errorResponse(status, {
-        error: true,
-        code: parsed.errorCode,
-        message: parsed.message
-      });
-    }
-
     pipeline.start('pdf_rendering');
-    const pdfResult = await generatePdf(parsed.conversation, EXPORT_DEADLINE_MS, deadline);
+    const pdfResult = await generatePdf(retrieved.document, EXPORT_DEADLINE_MS, deadline, req.signal);
 
     if ('reason' in pdfResult) {
       pipeline.fail('pdf_rendering', {
         errorCode: pdfResult.stage,
         timing: pdfResult.timing
       });
+      if (pdfResult.stage === 'cancelled' || req.signal.aborted) return cancelledResponse();
+
       logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
         route: '/api/generate-pdf',
         stage: pdfResult.stage,
@@ -345,6 +274,21 @@ export async function POST(req: NextRequest) {
         timing: pdfResult.timing,
         ip
       });
+      if (pdfResult.stage === 'resource_limit') {
+        recordExportEvent(
+          false,
+          pdfResult.reason,
+          'resource_limit',
+          413
+        );
+
+        return errorResponse(413, {
+          error: true,
+          code: 'RESOURCE_LIMIT',
+          message: 'This conversation is too large to export safely. Try a shorter conversation.'
+        });
+      }
+
       const timedOut = pdfResult.stage === 'deadline';
       recordExportEvent(false, pdfResult.reason || 'PDF Generation Failed', pdfResult.stage, timedOut ? 504 : 500);
       return errorResponse(timedOut ? 504 : 500, {
@@ -355,31 +299,51 @@ export async function POST(req: NextRequest) {
       });
     }
     pipeline.complete('pdf_rendering', {
-      messageCount: parsed.conversation.messages.length,
+      messageCount: retrieved.document.messages.length,
       timing: pdfResult.timing
     });
 
     logSecurityEvent('info', 'PDF_GENERATION_COMPLETED', {
       route: '/api/generate-pdf',
       timing: pdfResult.timing,
-      messageCount: parsed.conversation.messages.length,
+      messageCount: retrieved.document.messages.length,
       ip
     });
 
-    const fileName = createPdfFileName(parsed.conversation.title);
+    const fileName = createPdfFileName(retrieved.document.title);
     const pdfBuffer = pdfResult.buffer;
 
-    scheduleAfterResponse(async () => {
-      const updatedStats = await incrementPdfGenerationStats(pdfBuffer.byteLength);
-      if (!updatedStats) {
-        logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
-          route: '/api/generate-pdf',
-          stage: 'stats_increment',
-          reason: 'persistent_stats_unavailable',
-          ip
+    // Persist successful generation before responding to the client.
+    const updatedStats = await incrementPdfGenerationStats(
+      pdfBuffer.byteLength
+    );
+
+    if (!updatedStats) {
+      logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
+        route: '/api/generate-pdf',
+        stage: 'stats_increment',
+        reason: 'persistent_stats_unavailable',
+        ip
+      });
+
+      if (process.env.NODE_ENV === 'production') {
+        recordExportEvent(
+          false,
+          'Persistent counter unavailable',
+          'stats_increment',
+          503
+        );
+
+        return errorResponse(503, {
+          error: true,
+          code: 'STATS_UNAVAILABLE',
+          message: 'Service temporarily unavailable. Please try again shortly.'
+        }, {
+          'Retry-After': '30'
         });
       }
-    }, 'pdf_stats_increment');
+    }
+
     recordExportEvent(true, null, null, 200, pdfBuffer.byteLength);
 
     pipeline.start('pdf_response_delivery');
@@ -388,8 +352,8 @@ export async function POST(req: NextRequest) {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${fileName}"`,
-        'X-PDF-Stats': JSON.stringify(parsed.conversation.stats || {
-          messages: parsed.conversation.messages.length,
+        'X-PDF-Stats': JSON.stringify(retrieved.stats || {
+          messages: retrieved.document.messages.length,
           equations: 0,
           codeBlocks: 0,
           tables: 0,
@@ -410,17 +374,29 @@ export async function POST(req: NextRequest) {
     });
     response.headers.set('X-Request-Id', pipeline.correlationId);
     return response;
-  } catch {
+  } catch (error) {
+    if (req.signal.aborted) return cancelledResponse();
+
     logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
       route: '/api/generate-pdf',
       stage: 'route_exception',
+      errorType: error instanceof Error ? error.name : typeof error,
       ip
     });
     recordExportEvent(false, 'Unknown', 'route_exception', 500);
     return errorResponse(500, { error: true, message: 'PDF generation failed. Please try again.' });
   } finally {
-    if (slot.acquired) {
-      await slot.release();
+    if (releaseSlot) {
+      try {
+        await releaseSlot();
+      } catch (error) {
+        logSecurityEvent('error', 'PDF_GENERATION_FAILED', {
+          route: '/api/generate-pdf',
+          stage: 'concurrency_release',
+          errorType: error instanceof Error ? error.name : typeof error,
+          ip
+        });
+      }
     }
   }
 }

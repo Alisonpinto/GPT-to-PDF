@@ -346,3 +346,38 @@ model Alert {
 
   @@index([timestamp])
 }
+
+
+model PdfCounter {
+  id          Int      @id
+  totalCount  BigInt
+  totalBytes  BigInt
+  newExports  BigInt   @default(0)
+  updatedAt   DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model PdfCounterCheckpoint {
+  totalCount BigInt   @id
+  totalBytes BigInt
+  newExports BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+
+model RateLimitState {
+  scope     String
+  key       String
+  events    BigInt[]
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@id([scope, key])
+  @@index([expiresAt], map: "RateLimitState_expiry_idx")
+}
+
+model RateLimitBudget {
+  scope    String
+  day      DateTime @db.Date
+  accepted Int      @default(0)
+
+  @@id([scope, day])
+}

@@ -4,7 +4,11 @@ import {
   CHAT_PAGE_TOO_LARGE_REASON,
   fetchChatPage,
   MAX_HTML_BYTES,
-  readHtmlWithCap
+  readHtmlWithCap,
+  validateResolvedDestination,
+  createPublicLookup,
+  isPrivateOrReservedAddress,
+  isDebugChatCaptureEnabled
 } from './fetch-chat';
 
 const sharedUrl = 'https://chatgpt.com/share/test-share';
@@ -12,6 +16,29 @@ const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+});
+
+test('raw chat HTML capture is enabled only by an explicit development opt-in', () => {
+  assert.equal(
+    isDebugChatCaptureEnabled({
+      NODE_ENV: 'development',
+      GPTPDF_DEBUG_CHAT_HTML: '1'
+    }),
+    true
+  );
+
+  assert.equal(
+    isDebugChatCaptureEnabled({
+      NODE_ENV: 'production',
+      GPTPDF_DEBUG_CHAT_HTML: '1'
+    }),
+    false
+  );
+
+  assert.equal(
+    isDebugChatCaptureEnabled({ NODE_ENV: 'development' }),
+    false
+  );
 });
 
 function responseWithBody(body: Uint8Array, headers?: Record<string, string>) {
@@ -222,12 +249,17 @@ test('retries an aborted attempt and succeeds before the deadline', async () => 
 
 test('does not start a retry after the overall deadline', async () => {
   let calls = 0;
+  let currentTime = 1_000;
   globalThis.fetch = async () => {
     calls += 1;
+    currentTime += 50;
     return new Response(null, { status: 503 });
   };
 
-  const result = await fetchChatPage(sharedUrl, 1, { sleep: async () => {} });
+  const result = await fetchChatPage(sharedUrl, 10, {
+    sleep: async () => {},
+    now: () => currentTime
+  });
 
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.category, 'UPSTREAM_TIMEOUT');
@@ -250,6 +282,41 @@ test('stops immediately when the caller has cancelled the request', async () => 
   assert.equal(calls, 0);
 });
 
+test('cancels a pending response-body read when the caller aborts', async () => {
+  const controller = new AbortController();
+  const response = new Response(new ReadableStream<Uint8Array>({ start() {} }));
+  const pending = readHtmlWithCap(response, controller.signal);
+  controller.abort();
+
+  const result = await pending;
+
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.status, 0);
+});
+
+test('cancels retry backoff without starting another upstream attempt', async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response(null, { status: 503 });
+  };
+  const abortTimer = setTimeout(() => controller.abort(), 10);
+
+  try {
+    const result = await fetchChatPage(sharedUrl, 1000, {
+      signal: controller.signal,
+      sleep: () => new Promise<void>(() => {})
+    });
+
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.equal(result.reason, 'Fetch cancelled');
+    assert.equal(calls, 1);
+  } finally {
+    clearTimeout(abortTimer);
+  }
+});
+
 test('follows safe redirects', async () => {
   const requested: string[] = [];
   globalThis.fetch = async (input) => {
@@ -259,10 +326,52 @@ test('follows safe redirects', async () => {
       : responseWithBody(new TextEncoder().encode('<html>ok</html>'));
   };
 
-  const result = await fetchChatPage(sharedUrl, 1000, { sleep: async () => {} });
+  const result = await fetchChatPage(sharedUrl, 1000, {
+    sleep: async () => {},
+    lookup: async () => [{ address: '104.18.32.47' }]
+  });
 
   assert.equal(result.ok, true);
   assert.deepEqual(requested, [sharedUrl, 'https://chatgpt.com/share/redirected']);
+});
+
+test('validates public, private, reserved and failed DNS resolution outcomes deterministically', async () => {
+  const target = new URL('https://chatgpt.com/share/redirected');
+
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '104.18.32.47' }, { address: '2606:4700::6812:202f' }]),
+    true
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '127.0.0.1' }]),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '10.0.0.5' }]),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '169.254.169.254' }]),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '::1' }]),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => [{ address: '104.18.32.47' }, { address: '192.168.1.1' }]),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => []),
+    false
+  );
+  assert.equal(
+    await validateResolvedDestination(target, async () => {
+      throw Object.assign(new Error('getaddrinfo EAI_AGAIN chatgpt.com'), { code: 'EAI_AGAIN' });
+    }),
+    false
+  );
 });
 
 test('rejects unsafe redirects without retrying', async () => {
@@ -331,4 +440,94 @@ test('recovers from crawler preview stub using backend-api fallback', async () =
   assert.equal(calls.length, 2);
   assert.equal(calls[0], sharedUrl);
   assert.match(calls[1], /backend-api\/share\/test-share/);
+});
+
+
+test('rejects unsafe and special-use IPv6 destinations', () => {
+  for (const address of [
+    '::1',
+    '::ffff:127.0.0.1',
+    '::ffff:169.254.169.254',
+    '64:ff9b::7f00:1',
+    'fc00::1',
+    'fe80::1',
+    '2001::1',
+    '2001:db8::1',
+    '2002::1',
+    '3fff::1'
+  ]) {
+    assert.equal(
+      isPrivateOrReservedAddress(address),
+      true,
+      address
+    );
+  }
+
+  assert.equal(
+    isPrivateOrReservedAddress('2606:4700::6812:202f'),
+    false
+  );
+});
+
+test('connection-level DNS blocks private addresses before connecting', async () => {
+  const { Agent } = await import('undici');
+  let resolutions = 0;
+
+  const dispatcher = new Agent({
+    connect: {
+      lookup: createPublicLookup(async () => {
+        resolutions++;
+        return [{ address: '127.0.0.1' }];
+      })
+    }
+  });
+
+  try {
+    const init = {
+      dispatcher,
+      signal: AbortSignal.timeout(3000)
+    };
+
+    await assert.rejects(
+      originalFetch(sharedUrl, init),
+      (error: unknown) =>
+        error instanceof Error &&
+        String(error.cause).includes(
+          'Unsafe upstream DNS destination'
+        )
+    );
+
+    assert.ok(resolutions > 0);
+  } finally {
+    await dispatcher.destroy();
+  }
+});
+
+test('backend fallback never automatically follows redirects', async () => {
+  const stub = '<html><head><meta property="og:title" content="Check out this chat"></head><body>Check out this chat</body></html>';
+  const calls: string[] = [];
+
+  globalThis.fetch = async (input, init) => {
+    calls.push(String(input));
+
+    assert.equal(init?.redirect, 'manual');
+
+    if (String(input).includes('backend-api')) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: 'https://example.invalid/blocked'
+        }
+      });
+    }
+
+    return responseWithBody(new TextEncoder().encode(stub));
+  };
+
+  await fetchChatPage(sharedUrl, 1000, {
+    sleep: async () => {}
+  });
+
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].includes('backend-api'));
 });

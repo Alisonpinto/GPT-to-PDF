@@ -4,20 +4,30 @@ const csp = [
   "base-uri 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://www.clarity.ms https://*.clarity.ms",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://www.clarity.ms https://*.clarity.ms https://static.cloudflareinsights.com https://ep2.adtrafficquality.google",
   "style-src 'self' 'unsafe-inline'",
   "style-src-elem 'self' https://fonts.googleapis.com 'unsafe-inline'",
   "img-src 'self' data: blob: https: https://c.bing.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.vercel.app https://vitals.vercel-insights.com https://fonts.googleapis.com https://fonts.gstatic.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://adservice.google.com https://*.clarity.ms https://c.bing.com",
+  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://adservice.google.com https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com",
   "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
   "child-src 'self' https://googleads.g.doubleclick.net",
   'upgrade-insecure-requests'
 ].join('; ');
 
 const nextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: require('path').join(__dirname, '../..'),
+  outputFileTracingIncludes: {
+    '/*': [
+      '../../node_modules/.prisma/client/**/*',
+    ],
+    '/api/generate-pdf': [
+      '../../node_modules/katex/dist/katex.min.css',
+      '../../node_modules/katex/dist/fonts/**/*.woff2',
+    ],
+  },
   serverExternalPackages: [
-    '@sparticuz/chromium-min',
     'puppeteer-core',
     'puppeteer',
     'mathjax-full',
@@ -26,7 +36,6 @@ const nextConfig = {
     if (isServer) {
       config.externals = [
         ...(Array.isArray(config.externals) ? config.externals : [config.externals].filter(Boolean)),
-        '@sparticuz/chromium-min',
         'puppeteer-core',
         'puppeteer',
         'mathjax-full',

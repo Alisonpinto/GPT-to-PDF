@@ -35,16 +35,16 @@ export default function HowToUsePage() {
     <div>
       <Navbar />
       <main className="pt-6 pb-16">
-        <nav aria-label="Breadcrumb" className="px-4 mt-4 mb-6">
-          <div className="max-w-3xl mx-auto text-sm text-slate-500 font-medium flex items-center gap-2">
+        <nav aria-label="Breadcrumb" className="px-4 sm:px-6 lg:px-8 mt-4 mb-6">
+          <div className="max-w-5xl mx-auto text-sm text-slate-500 font-medium flex items-center gap-2">
             <Link href="/" className="hover:text-slate-900 transition-colors">Home</Link>
             <span>/</span>
             <span className="text-slate-900">How to Use</span>
           </div>
         </nav>
 
-        <section aria-labelledby="how-to-use-heading" className="px-4">
-          <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
+        <section aria-labelledby="how-to-use-heading" className="px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
             <h1 id="how-to-use-heading" className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-6">
               How to use GPTtoPDF
             </h1>

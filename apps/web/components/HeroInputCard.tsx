@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { parseContentDispositionFileName } from '../lib/pdf-filename';
+import SupportModal from './SupportModal';
 
 function getBrowserName() {
   if (typeof window === 'undefined') return 'Unknown';
@@ -111,11 +112,14 @@ export default function HeroInputCard() {
   const [showExtendedWaitNotice, setShowExtendedWaitNotice] = useState(false);
   const [exportStats, setExportStats] = useState<ExportStats | null>(null);
   const [kittenMessage, setKittenMessage] = useState(KITTEN_MESSAGES[0]);
+  const [showSupportModal, setShowSupportModal] = useState(false);
   const mountedRef = useRef(true);
   const requestControllerRef = useRef<AbortController | null>(null);
+  const statusResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
+    const telemetryController = new AbortController();
     // 1. Initialize anonymous visitor_id and session_id
     let anonymousVisitorId = localStorage.getItem('anon_visitor_id');
     if (!anonymousVisitorId) {
@@ -168,12 +172,22 @@ export default function HeroInputCard() {
     fetch('/api/telemetry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(telemetryPayload)
-    }).catch(err => console.error('Failed to log pageview telemetry:', err));
+      body: JSON.stringify(telemetryPayload),
+      signal: telemetryController.signal
+    }).catch((err) => {
+      if (!telemetryController.signal.aborted) {
+        console.error('Failed to log pageview telemetry:', err);
+      }
+    });
 
     return () => {
       mountedRef.current = false;
+      telemetryController.abort();
       requestControllerRef.current?.abort();
+      if (statusResetTimerRef.current) {
+        clearTimeout(statusResetTimerRef.current);
+        statusResetTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -187,7 +201,7 @@ export default function HeroInputCard() {
     }
   };
 
-  const generate = async () => {
+  const generate = (openSupportModal = true) => {
     setError(null);
     const trimmed = url.trim();
     setUrl(trimmed);
@@ -197,6 +211,21 @@ export default function HeroInputCard() {
     }
 
     if (loading) return;
+
+    if (openSupportModal) {
+      setShowSupportModal(true);
+    } else {
+      void startGeneration();
+    }
+  };
+
+  const startGeneration = async () => {
+    const trimmed = url.trim();
+    if (loading) return;
+    if (statusResetTimerRef.current) {
+      clearTimeout(statusResetTimerRef.current);
+      statusResetTimerRef.current = null;
+    }
 
     const controller = new AbortController();
     requestControllerRef.current = controller;
@@ -262,7 +291,8 @@ export default function HeroInputCard() {
       URL.revokeObjectURL(link.href);
 
       setExportStatus('done');
-      setTimeout(() => {
+      statusResetTimerRef.current = setTimeout(() => {
+        statusResetTimerRef.current = null;
         if (mountedRef.current) setExportStatus('idle');
       }, 1800);
 
@@ -278,6 +308,24 @@ export default function HeroInputCard() {
       if (requestControllerRef.current === controller) requestControllerRef.current = null;
       if (mountedRef.current) setLoading(false);
     }
+  };
+
+  const handleDonationPlaceholder = (amount: number) => {
+    console.info(`Donation checkout placeholder: selected ₹${amount}.`);
+  };
+
+  const handleDonation = (amount: number) => {
+    setShowSupportModal(false);
+    if (amount > 0) {
+      handleDonationPlaceholder(amount);
+    } else {
+      console.info('No donation selected; checkout skipped.');
+    }
+  };
+
+  const downloadFromSupportModal = () => {
+    setShowSupportModal(false);
+    void startGeneration();
   };
 
   return (
@@ -313,7 +361,7 @@ export default function HeroInputCard() {
           </button>
           <button
             type="button"
-            onClick={generate}
+            onClick={() => generate()}
             className={`btn-primary hero-btn-generate ${loading ? 'btn-loading' : ''}`}
             disabled={loading}
             aria-busy={loading}
@@ -355,7 +403,7 @@ export default function HeroInputCard() {
               <button
                 onClick={() => {
                   setError(null);
-                  void generate();
+                  generate(false);
                 }}
                 className="banner-retry"
               >
@@ -374,7 +422,9 @@ export default function HeroInputCard() {
               <div className="premium-loader-eyebrow">PDF KITTEN WORKSHOP</div>
               <div className="premium-loader-title">{kittenMessage}</div>
             </div>
-            <button type="button" className="premium-loader-cancel" onClick={() => requestControllerRef.current?.abort()}>
+            <button type="button" className="premium-loader-cancel" onClick={() => {
+              requestControllerRef.current?.abort();
+            }}>
               Cancel
             </button>
           </div>
@@ -416,6 +466,13 @@ export default function HeroInputCard() {
           )}
         </div>
       )}
+
+      <SupportModal
+        open={showSupportModal}
+        onClose={() => setShowSupportModal(false)}
+        onDonate={handleDonation}
+        onDownload={downloadFromSupportModal}
+      />
 
       <style>{`
         /* ── Hero layout ── */

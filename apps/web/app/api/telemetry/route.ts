@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { trackTelemetry } from '@repo/analytics';
-import { readJsonBodyWithLimit } from '../../../lib/security';
+import {
+  readJsonBodyWithLimit,
+  getClientIp
+} from '../../../lib/security';
+
+import {
+  enforceTelemetryRateLimit,
+  acquireTelemetrySlot
+} from '../../../lib/abuse-protection';
 import { scheduleAfterResponse } from '../../../lib/after-request';
 
 export const runtime = 'nodejs';
 
 const MAX_TELEMETRY_BODY_BYTES = 256 * 1024;
 const MAX_TELEMETRY_BATCH_SIZE = 50;
-const TELEMETRY_TIMEOUT_MS = 5000;
 const TELEMETRY_CONCURRENCY = 2;
 
 async function processWithConcurrency<T>(
@@ -34,7 +41,27 @@ async function processWithConcurrency<T>(
  */
 export async function POST(req: NextRequest) {
   try {
-    const bodyResult = await readJsonBodyWithLimit(req, MAX_TELEMETRY_BODY_BYTES);
+    const rateLimit = await enforceTelemetryRateLimit(
+      getClientIp(req)
+    );
+
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: 'Telemetry temporarily restricted' },
+        {
+          status: rateLimit.unavailable ? 503 : 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfterSeconds)
+          }
+        }
+      );
+    }
+
+    const bodyResult = await readJsonBodyWithLimit(req, MAX_TELEMETRY_BODY_BYTES, req.signal);
+    if (bodyResult.cancelled || req.signal.aborted) {
+      return new Response(null, { status: 499 });
+    }
+
     if (!bodyResult.ok) {
       return NextResponse.json(
         { error: bodyResult.tooLarge ? 'Telemetry payload too large' : 'Invalid telemetry payload' },
@@ -44,11 +71,7 @@ export async function POST(req: NextRequest) {
 
     const body = bodyResult.data;
     
-    // Extract Vercel geography and client user-agent headers
-    const country = req.headers.get('x-vercel-ip-country') || undefined;
-    const region = req.headers.get('x-vercel-ip-country-region') || undefined;
-    const city = req.headers.get('x-vercel-ip-city') || undefined;
-    const timezone = req.headers.get('x-vercel-ip-timezone') || undefined;
+    // Geography remains payload-supplied until trusted provider headers are documented.
     const userAgent = req.headers.get('user-agent') || undefined;
 
     const payloads = Array.isArray(body) ? body : [body];
@@ -58,24 +81,44 @@ export async function POST(req: NextRequest) {
 
     const enrichedPayloads = payloads.map((payload) => ({
       ...payload,
-      country: country || payload.country,
-      region: region || payload.region,
-      city: city || payload.city,
-      timezone: timezone || payload.timezone,
       userAgent: userAgent || payload.userAgent
     }));
 
-    scheduleAfterResponse(async () => {
-      await processWithConcurrency(enrichedPayloads, TELEMETRY_CONCURRENCY, async (payload) => {
-        await Promise.race([
-          trackTelemetry(payload),
-          new Promise<void>((resolve) => setTimeout(resolve, TELEMETRY_TIMEOUT_MS))
-        ]);
-      });
-    }, 'telemetry_batch');
+    if (req.signal.aborted) return new Response(null, { status: 499 });
+
+    const slot = await acquireTelemetrySlot();
+
+    if (!slot.acquired) {
+      return NextResponse.json(
+        { error: 'Telemetry service busy' },
+        {
+          status: 503,
+          headers: { 'Retry-After': '10' }
+        }
+      );
+    }
+
+    try {
+      scheduleAfterResponse(async () => {
+        try {
+          await processWithConcurrency(
+            enrichedPayloads,
+            TELEMETRY_CONCURRENCY,
+            async (payload) => {
+              await trackTelemetry(payload);
+            }
+          );
+        } finally {
+          await slot.release();
+        }
+      }, 'telemetry_batch');
+    } catch (error) {
+      await slot.release();
+      throw error;
+    }
 
     return NextResponse.json({ ok: true, processed: payloads.length });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to process telemetry batch payload' }, { status: 400 });
   }
 }
