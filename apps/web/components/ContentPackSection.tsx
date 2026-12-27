@@ -8,62 +8,56 @@ export default function ContentPackSection() {
           Why Saving a ChatGPT Conversation Is Harder Than It Looks
         </h2>
         <p className="seo-body">
-          A ChatGPT conversation looks like plain text on screen, but underneath it is a structured document: headings, nested lists,
-          fenced code blocks, tables and LaTeX equations, written as markdown and rendered by your browser. Saving it faithfully is a
-          rendering problem, not a copy-and-paste problem. Every layer of structure has to survive the trip from a scrolling web page to
-          fixed, paginated paper, and each layer fails in its own way.
+          A ChatGPT conversation is structured markdown—headings, nested lists, fenced code blocks, tables, and LaTeX equations—rendered
+          for a scrolling screen. Printing it directly from the browser often clips code, breaks tables, and drops equations.
         </p>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Markdown Parsing Is Where the Trouble Starts</h3>
+          <h3 className="text-lg font-bold text-slate-900">Code Blocks and Tables</h3>
           <p className="mt-2">
-            Large language models write in markdown, and markdown is more ambiguous than it appears. An expression like a_1 + b_2 can be
-            read as italic text, a dollar sign can mean currency, and a pipe inside a code span can split a table cell. A reliable converter
-            protects code and math first, parses markdown second, and restores the protected pieces last.
+            Browser print (Ctrl+P) struggles with horizontally scrollable code boxes and wide tables. GPTtoPDF wraps code cleanly and
+            sizes tables to fit within PDF page margins.
           </p>
         </article>
         <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Code Blocks, Tables and Equations Need Their Own Layout Rules</h3>
+          <h3 className="text-lg font-bold text-slate-900">Math Equations</h3>
           <p className="mt-2">
-            Code is whitespace-sensitive, tables need to stay inside the margins, and display equations are single unbreakable units.
-            Multilingual text, emoji and mathematical symbols add another requirement: the PDF needs fonts that contain those glyphs.
+            Inline and display LaTeX formulas are rendered server-side with MathJax before generating the PDF, keeping equations sharp and
+            readable on paper.
           </p>
         </article>
         <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Why Browser Print Fails for AI Chats</h3>
+          <h3 className="text-lg font-bold text-slate-900">Public Share Links Only</h3>
           <p className="mt-2">
-            Ctrl+P asks the browser to paginate a page built for a screen. The usual results are clipped code, invisible text, truncated
-            scrollable content and awkward page breaks. Print settings can reduce some problems, but saving a conversation should not need
-            a ten-step workaround.
+            Paste any public ChatGPT share link (chatgpt.com/share/... or chat.openai.com/share/...). No browser extension or ChatGPT
+            login is required.
           </p>
         </article>
         <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">How GPTtoPDF Approaches the Problem</h3>
+          <h3 className="text-lg font-bold text-slate-900">No Conversation Storage</h3>
           <p className="mt-2">
-            GPTtoPDF starts from a public ChatGPT shared link, formats the conversation as a document designed for paper, and returns a PDF.
-            The renderer applies dedicated rules for code, tables, equations, headings, images, and page breaks. Conversation content is
-            processed for the request and is not intentionally saved to the application database or file storage; hosting and analytics
-            systems can still retain operational metadata.
+            Your conversation is processed in memory to generate the PDF and streamed back to your browser. GPTtoPDF does not
+            intentionally save your chat contents or generated PDFs.
           </p>
         </article>
       </div>
       <p className="seo-body">
-        Students, developers, researchers, consultants and teams all need a readable copy of an AI conversation that does not depend on a
-        link staying alive. A PDF is a fixed, portable record you can file, print, annotate or send to anyone.
-      </p>
-      <p className="seo-body">
-        Go deeper:{' '}
+        Guides:{' '}
+        <Link href="/blog/how-to-export-chatgpt-conversation-as-pdf" className="link text-blue-700 hover:underline">
+          How to Export a ChatGPT Conversation as a PDF
+        </Link>
+        {' · '}
         <Link href="/blog/why-browser-printing-breaks-chatgpt-code-blocks-and-tables" className="link text-blue-700 hover:underline">
-          Why Browser Printing Breaks ChatGPT Code Blocks and Tables
+          How GPTtoPDF Handles Math, Code, and Tables
         </Link>
         {' · '}
-        <Link href="/blog/archiving-ai-research-and-prompt-engineering-outputs-for-teams" className="link text-blue-700 hover:underline">
-          Archiving AI Research and Prompt Engineering Outputs for Teams
+        <Link href="/blog/why-chatgpt-shared-links-fail-to-export" className="link text-blue-700 hover:underline">
+          Why Certain Shared Links Fail
         </Link>
         {' · '}
-        <Link href="/blog/legal-compliance-teams-document-llm-interactions-secure-pdfs" className="link text-blue-700 hover:underline">
-          Documenting LLM Interactions with PDFs: A Practical Workflow
+        <Link href="/blog/privacy-and-processing" className="link text-blue-700 hover:underline">
+          Privacy &amp; Processing
         </Link>
       </p>
     </section>

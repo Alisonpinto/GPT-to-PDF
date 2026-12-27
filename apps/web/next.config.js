@@ -60,11 +60,27 @@ const nextConfig = {
       '/how-to-save-chatgpt-conversations'
     ];
 
-    return duplicateLandingPages.map((source) => ({
-      source,
-      destination: '/chatgpt-shared-link-to-pdf',
-      permanent: true
-    }));
+    const removedBlogRedirects = [
+      {
+        source: '/blog/archiving-ai-research-and-prompt-engineering-outputs-for-teams',
+        destination: '/blog',
+        permanent: true
+      },
+      {
+        source: '/blog/legal-compliance-teams-document-llm-interactions-secure-pdfs',
+        destination: '/blog/privacy-and-processing',
+        permanent: true
+      }
+    ];
+
+    return [
+      ...duplicateLandingPages.map((source) => ({
+        source,
+        destination: '/chatgpt-shared-link-to-pdf',
+        permanent: true
+      })),
+      ...removedBlogRedirects
+    ];
   }
 };
 
