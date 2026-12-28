@@ -49,9 +49,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8
     },
     ...[
+      'how-to-export-chatgpt-conversation-as-pdf',
       'why-browser-printing-breaks-chatgpt-code-blocks-and-tables',
-      'archiving-ai-research-and-prompt-engineering-outputs-for-teams',
-      'legal-compliance-teams-document-llm-interactions-secure-pdfs'
+      'why-chatgpt-shared-links-fail-to-export',
+      'privacy-and-processing'
     ].map((slug) => ({
       url: `${siteUrl}/blog/${slug}`,
       changeFrequency: 'monthly' as const,
