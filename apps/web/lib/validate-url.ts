@@ -55,7 +55,11 @@ export function parseAndValidateChatUrl(input: unknown): { ok: true; url: URL } 
 }
 
 export function validateChatGptShareUrl(input: unknown): { ok: true; url: string } | { ok: false; reason: string } {
-  const result = parseAndValidateChatUrl(input);
+  // Normalize pasted links only. Keep the network and redirect parser strict.
+  const candidate = typeof input === 'string'
+    ? input.trim().split(/[?#]/, 1)[0].replace(/\/$/, '')
+    : input;
+  const result = parseAndValidateChatUrl(candidate);
   if (!result.ok) {
     return result;
   }

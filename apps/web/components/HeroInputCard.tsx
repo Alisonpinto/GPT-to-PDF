@@ -1,4 +1,5 @@
 'use client';
+import { validateChatGptShareUrl } from '../lib/validate-url';
 import React, { useState, useEffect, useRef } from 'react';
 import { parseContentDispositionFileName } from '../lib/pdf-filename';
 import SupportModal from './SupportModal';
@@ -87,19 +88,8 @@ export function getLoadingNotice(elapsedSeconds: number) {
   return null;
 }
 
-function isLikelyChatGptUrl(s: string) {
-  try {
-    const u = new URL(s.trim());
-    const host = u.hostname.toLowerCase();
-    return (
-      host.includes('chat.openai.com') ||
-      host.includes('chatgpt.com') ||
-      host.includes('share.openai.com') ||
-      host.includes('shareg.pt')
-    );
-  } catch {
-    return false;
-  }
+function isLikelyChatGptUrl(s: string): boolean {
+  return validateChatGptShareUrl(s).ok;
 }
 
 export default function HeroInputCard() {
@@ -220,7 +210,12 @@ export default function HeroInputCard() {
   };
 
   const startGeneration = async () => {
-    const trimmed = url.trim();
+    const validated = validateChatGptShareUrl(url);
+    if (!validated.ok) {
+      setError('Please paste a valid public ChatGPT share link.');
+      return;
+    }
+    const trimmed = validated.url;
     if (loading) return;
     if (statusResetTimerRef.current) {
       clearTimeout(statusResetTimerRef.current);

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   isAllowedChatHost,
-  parseAndValidateChatUrl
+  parseAndValidateChatUrl,
+  validateChatGptShareUrl
 } from './validate-url';
 import { isPrivateOrReservedAddress } from './fetch-chat';
 
@@ -35,4 +36,32 @@ test('recognizes private, loopback and reserved IP destinations', () => {
   }
   assert.equal(isPrivateOrReservedAddress('1.1.1.1'), false);
   assert.equal(isPrivateOrReservedAddress('2606:4700:4700::1111'), false);
+});
+
+test('normalize pasted links without forwarding query strings or fragments', () => {
+  for (const base of [
+    'https://chatgpt.com/share/valid_share-123',
+    'https://chat.openai.com/share/valid_share-123',
+    'https://share.openai.com/share/valid_share-123',
+    'https://shareg.pt/s/valid_share-123',
+    'https://shareg.pt/valid_share-123'
+  ]) {
+    for (const suffix of ['', '/', '?utm_source=copy', '#section', '/?x=1#part', '?#']) {
+      assert.deepEqual(validateChatGptShareUrl(' ' + base + suffix + ' '), { ok: true, url: base });
+    }
+    assert.equal(parseAndValidateChatUrl(base + '?x=1').ok, false);
+    assert.equal(parseAndValidateChatUrl(base + '#part').ok, false);
+  }
+});
+
+test('pasted links still require HTTPS, exact host and a valid public share path', () => {
+  for (const input of [
+    null, 42, '', 'https://chatgpt.com/share/?path=invalid',
+    'https://chatgpt.com/c/valid_share-123?x=1',
+    'https://chatgpt.com/share/valid_share-123/extra#part',
+    'http://chatgpt.com/share/valid_share-123?x=1',
+    'https://chatgpt.com.example.org/share/valid_share-123#part',
+    'https://user@chatgpt.com/share/valid_share-123?x=1',
+    'https://chatgpt.com:8443/share/valid_share-123?x=1'
+  ]) assert.equal(validateChatGptShareUrl(input).ok, false);
 });
