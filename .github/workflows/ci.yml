@@ -51,6 +51,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Generate Prisma Client
+        run: npm run db:generate --workspace=@repo/db
+
+      - name: Build analytics workspace
+        run: npm run build --workspace=@repo/analytics
+
       - name: Validate TypeScript
         run: npx tsc --noEmit --incremental false -p apps/web/tsconfig.json
 
