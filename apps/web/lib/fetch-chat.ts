@@ -494,6 +494,11 @@ export async function fetchChatPage(
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), remainingMs);
+    // Reserve a retry only for a stalled first response. Keep the original
+    // total deadline for redirects, streaming the body and later attempts.
+    const firstHeaderTimer = attempt === 1 && remainingMs >= 11_500
+      ? setTimeout(() => controller.abort(), 8_000)
+      : undefined;
     const abortAttempt = () => controller.abort();
     options.signal?.addEventListener('abort', abortAttempt, { once: true });
     let currentUrl = startValidation.url;
@@ -518,6 +523,7 @@ export async function fetchChatPage(
           headers: BROWSER_NAVIGATION_HEADERS,
           signal: controller.signal
         });
+        clearTimeout(firstHeaderTimer);
         if (options.signal?.aborted) {
           return failure('UPSTREAM_TIMEOUT', 0, 'Fetch cancelled', attempt, startedAt);
         }
@@ -661,6 +667,7 @@ export async function fetchChatPage(
         }
       }
     } finally {
+      clearTimeout(firstHeaderTimer);
       clearTimeout(timeoutId);
       options.signal?.removeEventListener('abort', abortAttempt);
     }
