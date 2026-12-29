@@ -4,6 +4,51 @@
     linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
 }
 
+html.dark .home-page {
+  background:
+    radial-gradient(circle at top, rgba(61, 174, 233, 0.08), transparent 36%),
+    linear-gradient(180deg, #232629 0%, #1e2124 100%);
+}
+
+html.dark .home-page .hero-card,
+html.dark .home-page .step-card,
+html.dark .home-page .proof-card,
+html.dark .home-page .feature-card,
+html.dark .home-page .hero-trust-pill,
+html.dark .home-page .hero-pill,
+html.dark .home-page .hero-kicker,
+html.dark .home-page .hero-badge,
+html.dark .home-page .trust-pill,
+html.dark .home-page .feature-pill,
+html.dark .home-page .comparison-card,
+html.dark .home-page .expectation-card,
+html.dark .home-page .use-case-card,
+html.dark .home-page .privacy-card,
+html.dark .home-page .section-card {
+  background: #292c30 !important;
+  border-color: #42464a !important;
+  color: #cfd5dc !important;
+}
+
+html.dark .home-page .comparison-table th {
+  background: #31363b !important;
+  color: #fcfcfc !important;
+  border-color: #42464a !important;
+}
+
+html.dark .home-page .comparison-table td {
+  border-color: #42464a !important;
+  color: #cfd5dc !important;
+}
+
+html.dark .home-page .privacy-pill,
+html.dark .home-page .privacy-row,
+html.dark .home-page .privacy-item {
+  background: #31363b !important;
+  border-color: #42464a !important;
+  color: #eff0f1 !important;
+}
+
 .home-section {
   max-width: 1120px;
   margin-top: clamp(88px, 10vw, 128px);

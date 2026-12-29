@@ -59,9 +59,9 @@ export default function FAQ() {
           margin: clamp(88px, 10vw, 128px) auto 0;
           padding: clamp(20px, 2.4vw, 30px);
           border-radius: 24px;
-          background: rgba(255, 255, 255, 0.9);
-          border: 1px solid rgba(15, 23, 42, 0.08);
-          box-shadow: 0 18px 50px rgba(15, 23, 42, 0.05);
+          background: var(--color-surface);
+          border: 1px solid var(--color-border);
+          box-shadow: var(--shadow-md);
         }
 
         .faq-heading {

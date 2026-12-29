@@ -513,7 +513,7 @@ export default function HeroInputCard() {
           padding: 0 12px;
           border-radius: var(--radius-md);
           border: 1.5px solid var(--color-border-strong);
-          background: var(--color-neutral-50);
+          background: var(--color-input-bg);
           font-family: var(--font-mono);
           font-size: var(--text-sm);
           color: var(--color-text-primary);

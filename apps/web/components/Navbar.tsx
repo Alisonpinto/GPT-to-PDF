@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   return (
@@ -11,6 +12,7 @@ export default function Navbar() {
           <a href="/#faq" className="navbar-link">FAQ</a>
           <a href="/blog" className="navbar-link">Guides</a>
           <a href="/contact" className="navbar-link">Contact</a>
+          <ThemeToggle />
         </div>
       </div>
 
@@ -26,6 +28,11 @@ export default function Navbar() {
           -webkit-backdrop-filter: blur(8px);
           height: 52px;
           box-sizing: border-box;
+        }
+
+        :global([data-theme="dark"]) .navbar,
+        :global(.dark) .navbar {
+          background: rgba(35, 38, 41, 0.92);
         }
 
         .navbar-inner {
