@@ -58,16 +58,16 @@ export default function Footer() {
     <footer role="contentinfo" className="site-footer">
       <div className="footer-shell">
         <div className="footer-main">
-          <div className="footer-brand">
-            <div className="footer-brand-name">
-              <a href={siteUrl} className="link footer-brand-link">
-                GPT to PDF
-              </a>
+          <div className="footer-brand-col">
+            <div className="footer-brand">
+              <div className="footer-brand-name">
+                <a href={siteUrl} className="link footer-brand-link">
+                  GPT to PDF
+                </a>
+              </div>
+              <div className="footer-brand-subtitle">Clean exports from your ChatGPT conversations</div>
             </div>
-            <div className="footer-brand-subtitle">Clean exports from your ChatGPT conversations</div>
-          </div>
 
-          <div className="footer-right">
             <div className="footer-proof-card" ref={counterRef} aria-live="polite">
               <div className="footer-proof-label">Trusted for</div>
               <div className="footer-proof-value">
@@ -77,41 +77,70 @@ export default function Footer() {
               </div>
               <div className="footer-proof-bytes">{megabytesText} generated (decimal MB)</div>
             </div>
+          </div>
 
-            <div className="footer-nav-groups">
-              <nav className="footer-links" aria-label="Main links">
+          <div className="footer-columns">
+            <div className="footer-col">
+              <h3 className="footer-col-heading">Product</h3>
+              <nav className="footer-col-links" aria-label="Product links">
                 <a href="/" className="link footer-link">Home</a>
                 <a href="/chatgpt-shared-link-to-pdf" className="link footer-link">Shared Links</a>
                 <a href="/how-to-use" className="link footer-link">How to use</a>
                 <a href="/video/how-to-convert-chatgpt-to-pdf" className="link footer-link">Video guide</a>
+              </nav>
+            </div>
+
+            <div className="footer-col">
+              <h3 className="footer-col-heading">Resources</h3>
+              <nav className="footer-col-links" aria-label="Resources links">
                 <a href="/#faq" className="link footer-link">FAQ</a>
                 <a href="/about" className="link footer-link">About</a>
                 <a href="/blog" className="link footer-link">Guides</a>
                 <a href="/contact" className="link footer-link">Contact</a>
               </nav>
-              <nav className="footer-links footer-legal" aria-label="Legal links">
+            </div>
+
+            <div className="footer-col">
+              <h3 className="footer-col-heading">Legal</h3>
+              <nav className="footer-col-links" aria-label="Legal links">
                 <a href="/privacy-policy" className="link footer-link">Privacy Policy</a>
                 <a href="/terms" className="link footer-link">Terms</a>
               </nav>
             </div>
           </div>
         </div>
-        <div className="footer-meta-row">
-          <a href={creatorUrl} className="link footer-meta-link">
-            {creatorName}
-          </a>
-          <span aria-hidden="true">•</span>
-          <a href={siteUrl} className="link footer-meta-link">
-            {siteHost}
-          </a>
-        </div>
 
-        <div className="footer-disclaimer">
-          © 2026 GPTtoPDF. Not affiliated with or endorsed by OpenAI. ChatGPT is a trademark of OpenAI.
+        <div className="footer-bottom-bar">
+          <div className="footer-meta-row">
+            <a href={creatorUrl} className="link footer-meta-link">
+              {creatorName}
+            </a>
+            <span aria-hidden="true">•</span>
+            <a href={siteUrl} className="link footer-meta-link">
+              {siteHost}
+            </a>
+          </div>
+
+          <div className="footer-disclaimer">
+            © 2026 GPTtoPDF. Not affiliated with or endorsed by OpenAI. ChatGPT is a trademark of OpenAI.
+          </div>
         </div>
       </div>
 
       <style>{`
+        .site-footer {
+          background-color: #0b1120;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          color: #cbd5e1;
+        }
+
+        .footer-brand-col {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 20px;
+        }
+
         .footer-brand {
           display: flex;
           flex-direction: column;
@@ -129,23 +158,54 @@ export default function Footer() {
 
         .footer-main {
           display: grid;
-          grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr);
           align-items: start;
+          gap: 48px;
+        }
+
+        .footer-columns {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 32px;
         }
 
-        .footer-right {
-          display: grid;
-          grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
-          align-items: start;
-          gap: 24px;
+        .footer-col {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .footer-col-heading {
+          margin: 0;
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: #94a3b8;
+        }
+
+        .footer-col-links {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .footer-bottom-bar {
+          margin-top: 36px;
+          padding-top: 20px;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 16px;
+          flex-wrap: wrap;
         }
 
         .footer-disclaimer {
-          margin-top: 8px;
+          margin: 0;
           font-size: 12px;
           line-height: 1.5;
-          color: var(--color-text-tertiary);
+          color: #94a3b8;
         }
 
         .footer-brand-name {
@@ -156,29 +216,30 @@ export default function Footer() {
         }
 
         .footer-brand-link {
-          color: var(--color-text-primary);
+          color: #f8fafc;
         }
 
         .footer-brand-subtitle {
           font-size: 13px;
-          color: var(--color-text-tertiary);
+          color: #94a3b8;
           line-height: 1.5;
         }
 
         .footer-proof-card {
-          min-width: 240px;
+          width: 100%;
+          max-width: 280px;
           padding: 14px 16px;
-          border: 1px solid rgba(15, 23, 42, 0.08);
-          border-radius: 18px;
-          background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(248,250,252,0.98));
-          box-shadow: 0 12px 32px rgba(15,23,42,0.06);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.05);
+          box-sizing: border-box;
         }
 
         .footer-proof-label {
           font-size: 11px;
           text-transform: uppercase;
           letter-spacing: 0.12em;
-          color: var(--color-text-tertiary);
+          color: #94a3b8;
           margin-bottom: 6px;
         }
 
@@ -188,7 +249,7 @@ export default function Footer() {
           gap: 10px;
           font-size: 15px;
           font-weight: 600;
-          color: var(--color-text-primary);
+          color: #f8fafc;
           white-space: normal;
           flex-wrap: wrap;
           line-height: 1.4;
@@ -202,89 +263,57 @@ export default function Footer() {
         }
 
         .footer-proof-suffix {
-          color: var(--color-text-secondary);
+          color: #cbd5e1;
         }
 
         .footer-proof-bytes {
           margin-top: 7px;
-          color: var(--color-text-tertiary);
+          color: #94a3b8;
           font-size: 12px;
-        }
-
-        .footer-nav-groups {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 12px;
-          min-width: 0;
-        }
-
-        .footer-links {
-          display: flex;
-          gap: 16px;
-          flex-wrap: wrap;
-          justify-content: flex-end;
-        }
-
-        .footer-legal {
-          opacity: 0.85;
-          gap: 12px;
         }
 
         .footer-link,
         .footer-meta-link {
           font-size: 13px;
-          color: var(--color-text-tertiary);
+          color: #cbd5e1;
           text-decoration: none;
         }
 
         .footer-link:hover,
         .footer-meta-link:hover {
-          color: var(--color-text-primary);
+          color: #ffffff;
           text-decoration: underline;
         }
 
         .footer-meta-row {
-          margin-top: 24px;
-          padding-top: 16px;
-          border-top: 1px solid var(--color-border);
           display: flex;
           gap: 8px;
           flex-wrap: wrap;
           align-items: center;
           font-size: 12px;
-          color: var(--color-text-tertiary);
+          color: #94a3b8;
         }
 
         @media (max-width: 760px) {
           .footer-main {
             grid-template-columns: 1fr;
-            gap: 20px;
+            gap: 32px;
           }
 
-          .footer-right {
-            grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr);
-          }
-
-          .footer-nav-groups {
-            align-items: flex-start;
-          }
-
-          .footer-links {
-            justify-content: flex-start;
+          .footer-columns {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
           }
         }
 
         @media (max-width: 640px) {
-          .footer-right {
-            grid-template-columns: 1fr;
-            gap: 18px;
+          .footer-columns {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
           }
 
           .footer-proof-card {
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
+            max-width: 100%;
           }
 
           .footer-proof-value {
@@ -295,7 +324,12 @@ export default function Footer() {
             font-size: 17px;
           }
 
-          .footer-meta-row { margin-top: 20px; }
+          .footer-bottom-bar {
+            margin-top: 28px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+          }
         }
 
         @media (max-width: 414px) {
