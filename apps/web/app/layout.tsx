@@ -1,10 +1,9 @@
 import './globals.css';
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { siteUrl } from '../lib/branding';
 import CookieConsent from '../components/CookieConsent';
-import ApologyModal from '../components/ApologyModal';
+import ConsentScripts from '../components/ConsentScripts';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -15,21 +14,6 @@ export const metadata: Metadata = {
   },
   description:
     'GPTtoPDF is a free ChatGPT Link to PDF Converter. Convert shared links to PDF without login or extensions. Preserves tables, code, and math formatting.',
-  keywords: [
-    'chatgpt link to pdf converter',
-    'chatgpt to pdf converter',
-    'chat gpt link to pdf converter',
-    'gpt link to pdf',
-    'gpt to pdf',
-    'chatgpt to pdf',
-    'export chatgpt to pdf',
-    'print chatgpt conversation',
-    'save chatgpt conversation',
-    'gpttopdf'
-  ],
-  alternates: {
-    canonical: '/'
-  },
   openGraph: {
     title: 'ChatGPT Link to PDF Converter | GPTtoPDF',
     description:
@@ -89,24 +73,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();`
           }}
         />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9624450682944953"
-          crossOrigin="anonymous"
-        />
       </head>
       <body>
-        <Script id="clarity-analytics" strategy="afterInteractive">
-          {`(function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "yh0vyc2v5z");`}
-        </Script>
+        <ConsentScripts />
         <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
           {children}
         </div>
-        <ApologyModal />
         <CookieConsent />
       </body>
     </html>

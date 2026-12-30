@@ -24,6 +24,7 @@ html.dark .home-page .comparison-card,
 html.dark .home-page .expectation-card,
 html.dark .home-page .use-case-card,
 html.dark .home-page .privacy-card,
+html.dark .home-page .privacy-inline,
 html.dark .home-page .section-card {
   background: #292c30 !important;
   border-color: #42464a !important;
@@ -51,7 +52,7 @@ html.dark .home-page .privacy-item {
 
 .home-section {
   max-width: 1120px;
-  margin-top: clamp(88px, 10vw, 128px);
+  margin-top: clamp(56px, 7vw, 88px);
 }
 
 .section-wide {
@@ -177,6 +178,48 @@ html.dark .home-page .privacy-item {
   color: #059669;
   font-size: 11px;
   flex-shrink: 0;
+}
+
+.hero-links-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.hero-quick-link {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.hero-links-sep {
+  color: var(--color-text-tertiary);
+}
+
+.privacy-inline {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(18px, 2.2vw, 24px);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
+}
+
+.privacy-inline-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.privacy-inline-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
 }
 
 .section-heading {

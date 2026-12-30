@@ -51,49 +51,60 @@ export default function HowToUsePage() {
 
             <div className="space-y-8 text-slate-600 leading-relaxed md:text-lg">
               <p>
-                GPTtoPDF converts a public ChatGPT share link into a downloadable PDF. You do not need to sign in to GPTtoPDF or install a browser extension.
+                GPTtoPDF converts a public ChatGPT share link into a downloadable PDF. No account, login, or browser extension is required.
               </p>
 
-              <ol className="list-decimal pl-6 space-y-5">
+              <ol className="list-decimal pl-6 space-y-4">
                 <li>
                   <strong className="text-slate-900">Create a public share link.</strong> In ChatGPT, open the conversation menu, choose Share, and copy the link.
                 </li>
                 <li>
-                  <strong className="text-slate-900">Paste the link.</strong> Return to GPTtoPDF, paste the complete HTTPS link into the converter, and select Generate PDF.
+                  <strong className="text-slate-900">Paste the link.</strong> Return to the <Link href="/" className="text-blue-700 font-medium hover:underline">GPTtoPDF converter</Link>, paste the complete HTTPS link, and select Generate PDF.
                 </li>
                 <li>
-                  <strong className="text-slate-900">Download the result.</strong> When processing finishes, the PDF download will be offered by your browser.
+                  <strong className="text-slate-900">Download the result.</strong> When server-side rendering finishes, your browser downloads the generated PDF.
                 </li>
               </ol>
 
+              <p className="text-base">
+                Prefer a quick walkthrough? <Link href="/video/how-to-convert-chatgpt-to-pdf" className="text-blue-700 font-medium hover:underline">Watch the video demonstration</Link>.
+              </p>
+
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-3">What links are supported?</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-3">Supported links</h2>
                 <p>
-                  The converter accepts public HTTPS links whose host is <code className="bg-slate-100 px-1.5 py-0.5 rounded">chatgpt.com</code>, <code className="bg-slate-100 px-1.5 py-0.5 rounded">chat.openai.com</code>, <code className="bg-slate-100 px-1.5 py-0.5 rounded">share.openai.com</code>, or <code className="bg-slate-100 px-1.5 py-0.5 rounded">shareg.pt</code>, including supported subdomains. It does not accept private conversations, links that require your account, uploaded files, or arbitrary web pages.
+                  The converter accepts public HTTPS links matching one of these exact hostnames (subdomains are not supported): <code className="bg-slate-100 px-1.5 py-0.5 rounded">chatgpt.com/share/&lt;id&gt;</code>, <code className="bg-slate-100 px-1.5 py-0.5 rounded">chat.openai.com/share/&lt;id&gt;</code>, <code className="bg-slate-100 px-1.5 py-0.5 rounded">share.openai.com/share/&lt;id&gt;</code>, or <code className="bg-slate-100 px-1.5 py-0.5 rounded">shareg.pt/&lt;id&gt;</code> (or <code className="bg-slate-100 px-1.5 py-0.5 rounded">shareg.pt/s/&lt;id&gt;</code>). Private conversation URLs (<code className="bg-slate-100 px-1.5 py-0.5 rounded">/c/...</code>), sign-in pages, uploaded files, and arbitrary web pages are not supported.
+                </p>
+                <p className="mt-3">
+                  Before creating a share link, check that the conversation contains no personal, confidential, or sensitive information. Anyone with a public share link may be able to view it.
                 </p>
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-3">What does the PDF preserve?</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-3">Supported formatting &amp; output limitations</h2>
                 <p>
-                  The renderer preserves common headings, lists, code blocks, tables, images, and supported mathematical markup where those elements are available in the shared page. Browser-specific behavior and unusually complex formatting may not reproduce exactly.
+                  The service fetches the public page behind your link, parses the conversation, and renders a PDF in a server-side browser. Common headings, lists, code blocks, tables, images, and supported LaTeX math (via MathJax) are formatted where the source page exposes them.
                 </p>
+                <ul className="list-disc pl-6 mt-3 space-y-2">
+                  <li>Unusually complex or browser-specific layouts may not reproduce identically to ChatGPT&apos;s web UI.</li>
+                  <li>Long conversations with heavy code blocks, tables, or math take longer and can exceed execution-time or response-size limits.</li>
+                  <li>See <Link href="/blog/why-browser-printing-breaks-chatgpt-code-blocks-and-tables" className="text-blue-700 font-medium hover:underline">How GPTtoPDF handles math, code blocks, and tables</Link> for more detail.</li>
+                </ul>
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-3">Troubleshooting</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-3">Common errors &amp; troubleshooting</h2>
                 <ul className="list-disc pl-6 space-y-3">
-                  <li>Make sure the link is public, complete, and starts with <code className="bg-slate-100 px-1.5 py-0.5 rounded">https://</code>.</li>
-                  <li>If the service says the URL is unsupported, check the hostname against the supported domains above; a normal ChatGPT conversation URL is not necessarily a public share link.</li>
-                  <li>If the conversation is very long, try a shorter shared conversation because exports have response-size and execution-time limits.</li>
-                  <li>If a link has been deleted or made private in ChatGPT, create a new public share link.</li>
-                  <li>If the PDF download is interrupted, retry from the converter and check that your browser allows downloads for the site.</li>
-                  <li>For persistent problems, contact support with the error message and link domain. Do not send private conversation content by email.</li>
+                  <li><strong>Invalid or unsupported URL:</strong> Make sure the link is public, complete, starts with <code className="bg-slate-100 px-1.5 py-0.5 rounded">https://</code>, and uses a supported share domain. A normal private ChatGPT URL (<code className="bg-slate-100 px-1.5 py-0.5 rounded">/c/...</code>) cannot be fetched.</li>
+                  <li><strong>Deleted or private link:</strong> Open the link in a private/incognito browser window without signing in. If it does not load, create a new public share link in ChatGPT.</li>
+                  <li><strong>Timeouts on very long chats:</strong> Long or complex conversations may hit serverless limits. Try exporting a shorter shared conversation.</li>
+                  <li><strong>Interrupted download:</strong> Retry from the converter and confirm your browser allows downloads from <code className="bg-slate-100 px-1.5 py-0.5 rounded">www.gpttopdf.site</code>.</li>
+                  <li><strong>Persistent failures:</strong> Visit the <Link href="/contact" className="text-blue-700 font-medium hover:underline">Contact</Link> page with the error message and link domain. Do not email private conversation content.</li>
                 </ul>
               </div>
 
               <p>
-                For data handling details, read the <Link href="/privacy-policy" className="text-blue-700 font-medium hover:underline">Privacy Policy</Link>. To start an export, return to the <Link href="/" className="text-blue-700 font-medium hover:underline">GPTtoPDF converter</Link>.
+                For details on how submitted links are processed, read the <Link href="/privacy-policy" className="text-blue-700 font-medium hover:underline">Privacy Policy</Link> or <Link href="/blog/privacy-and-processing" className="text-blue-700 font-medium hover:underline">Privacy &amp; processing guide</Link>.
               </p>
             </div>
           </div>

@@ -13,7 +13,9 @@ const videoDescription =
 const videoUploadDate = '2026-09-01T00:00:00+05:30';
 
 export const metadata: Metadata = {
-  title: videoTitle,
+  title: {
+    absolute: videoTitle
+  },
   description: videoDescription,
   alternates: {
     canonical: pageUrl

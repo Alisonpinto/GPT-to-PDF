@@ -10,7 +10,7 @@ const pageUrl = `${siteUrl}/contact`;
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Get in touch with the GPTtoPDF team for support, bug reports, feature requests, or business enquiries.',
+    'Get in touch with GPTtoPDF for bug reports, feature requests, failed conversion help, or privacy-related questions.',
   robots: { index: true, follow: true },
   alternates: {
     canonical: pageUrl
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Contact | GPTtoPDF',
     description:
-      'Get in touch with the GPTtoPDF team for support, bug reports, feature requests, or business enquiries.',
+      'Get in touch with GPTtoPDF for bug reports, feature requests, failed conversion help, or privacy-related questions.',
     url: pageUrl,
     type: 'website'
   }
@@ -63,32 +63,31 @@ export default function ContactPage() {
 
             <div className="space-y-8 text-slate-600 leading-relaxed md:text-lg">
               <p>
-                Whether you have a question, found a bug, or want to suggest a new feature, we would like to hear from you.
+                Use the email address or GitHub repository below to report issues, ask questions, or share feedback about GPTtoPDF.
               </p>
-              
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6">
-                <h2 className="text-xl font-bold text-slate-900 mb-2">Email Support</h2>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-2">
+                <h2 className="text-xl font-bold text-slate-900">Email</h2>
                 <p className="text-slate-900 font-medium text-lg">
                   <a href="mailto:prafulmohite2006@gmail.com" className="text-blue-700 hover:underline">prafulmohite2006@gmail.com</a>
                 </p>
-                <p className="text-sm mt-3 text-slate-500">
-                  We aim to respond to all inquiries within 48 hours.
+                <p className="text-sm text-slate-500">
+                  Do not include private or sensitive conversation contents in your message.
                 </p>
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-4">What you can contact us about:</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-4">What to include</h2>
                 <ul className="list-disc pl-6 space-y-3">
-                  <li><strong>Support:</strong> Help with converting your ChatGPT links to PDF.</li>
-                  <li><strong>Bug Reporting:</strong> If a specific conversation formatting breaks or fails to export.</li>
-                  <li><strong>Feature Requests:</strong> Suggestions to make GPTtoPDF more useful for your workflow.</li>
-                  <li><strong>Business Enquiries:</strong> Partnership opportunities or enterprise needs.</li>
+                  <li><strong>Bug reports &amp; failed conversions:</strong> Include the exact error message, browser/device type, and the share-link domain (not private content). You can also open an issue on{' '}<a href="https://github.com/PrafulCodes/GPT-to-PDF/issues" target="_blank" rel="noopener noreferrer" className="text-blue-700 font-medium hover:underline">GitHub Issues</a>.</li>
+                  <li><strong>Feature requests:</strong> Describe the workflow or formatting case you would like improved.</li>
+                  <li><strong>Privacy-related questions:</strong> Specify the policy section or data-handling question you are asking about.</li>
                 </ul>
               </div>
 
               <div className="pt-6 border-t border-slate-100">
                 <p className="text-sm">
-                  For information on how we handle data, please review our <Link href="/privacy-policy" className="text-blue-700 font-medium hover:underline">Privacy Policy</Link>.
+                  Review our <Link href="/how-to-use" className="text-blue-700 font-medium hover:underline">How to Use guide</Link> for troubleshooting, our <Link href="/privacy-policy" className="text-blue-700 font-medium hover:underline">Privacy Policy</Link> for data handling, or <Link href="/support" className="text-blue-700 font-medium hover:underline">Support</Link> to help keep the project running.
                 </p>
               </div>
             </div>

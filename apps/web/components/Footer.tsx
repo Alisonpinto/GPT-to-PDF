@@ -3,32 +3,71 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { creatorName, creatorUrl, siteHost, siteUrl } from '../lib/branding';
 
+type StatsState =
+  | { status: 'loading' }
+  | { status: 'ready'; count: number; megabytes: number }
+  | { status: 'error' };
+
+const MAX_STATS_RETRIES = 2;
+const INITIAL_RETRY_DELAY_MS = 1000;
+
 export default function Footer() {
-  const [stats, setStats] = useState<{ count: number; megabytes: number } | null>(null);
+  const [statsState, setStatsState] = useState<StatsState>({ status: 'loading' });
   const [isVisible, setIsVisible] = useState(false);
   const counterRef = useRef<HTMLDivElement | null>(null);
-  const animatedCount = useAnimatedCount(stats?.count ?? null, isVisible);
+  const targetCount = statsState.status === 'ready' ? statsState.count : null;
+  const animatedCount = useAnimatedCount(targetCount, isVisible);
 
   useEffect(() => {
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     const controller = new AbortController();
 
-    async function loadStats() {
+    async function loadStats(attempt = 0) {
       try {
         const res = await fetch('/api/stats', { signal: controller.signal });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.status >= 500 && attempt < MAX_STATS_RETRIES && !cancelled) {
+            retryTimer = setTimeout(() => {
+              void loadStats(attempt + 1);
+            }, INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt));
+            return;
+          }
+          if (!cancelled) setStatsState({ status: 'error' });
+          return;
+        }
         const data = await res.json();
-        if (!cancelled && typeof data?.pdfGeneratedCount === 'number' && typeof data?.pdfGeneratedMegabytes === 'number') {
-          setStats({ count: data.pdfGeneratedCount, megabytes: data.pdfGeneratedMegabytes });
+        const count = data?.pdfGeneratedCount;
+        const megabytes = data?.pdfGeneratedMegabytes;
+        if (
+          !cancelled &&
+          typeof count === 'number' &&
+          Number.isFinite(count) &&
+          count >= 0 &&
+          typeof megabytes === 'number' &&
+          Number.isFinite(megabytes) &&
+          megabytes >= 0
+        ) {
+          setStatsState({ status: 'ready', count, megabytes });
+        } else if (!cancelled) {
+          setStatsState({ status: 'error' });
         }
       } catch {
-        // Keep footer resilient if stats call fails.
+        if (cancelled || controller.signal.aborted) return;
+        if (attempt < MAX_STATS_RETRIES) {
+          retryTimer = setTimeout(() => {
+            void loadStats(attempt + 1);
+          }, INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt));
+          return;
+        }
+        setStatsState({ status: 'error' });
       }
     }
 
-    loadStats();
+    void loadStats();
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
       controller.abort();
     };
   }, []);
@@ -37,6 +76,11 @@ export default function Footer() {
     const element = counterRef.current;
     if (!element) return;
 
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -44,15 +88,25 @@ export default function Footer() {
           observer.disconnect();
         }
       },
-      { threshold: 0.35 }
+      { threshold: 0.1 }
     );
 
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  const countText = stats === null ? '...' : formatNumber(animatedCount);
-  const megabytesText = stats === null ? '...' : `${formatMegabytes(stats.megabytes)} MB`;
+  const countText =
+    statsState.status === 'ready'
+      ? formatNumber(animatedCount)
+      : statsState.status === 'error'
+        ? '—'
+        : '...';
+  const megabytesText =
+    statsState.status === 'ready'
+      ? `${formatMegabytes(statsState.megabytes)} MB generated (decimal MB)`
+      : statsState.status === 'error'
+        ? 'Stats temporarily unavailable'
+        : 'Loading stats...';
 
   return (
     <footer role="contentinfo" className="site-footer">
@@ -75,7 +129,7 @@ export default function Footer() {
                 <span className="footer-proof-count">{countText}</span>
                 <span className="footer-proof-suffix">successful PDFs</span>
               </div>
-              <div className="footer-proof-bytes">{megabytesText} generated (decimal MB)</div>
+              <div className="footer-proof-bytes">{megabytesText}</div>
             </div>
           </div>
 
@@ -362,9 +416,29 @@ function useAnimatedCount(target: number | null, shouldAnimate: boolean) {
   const previousTargetRef = useRef(0);
 
   useEffect(() => {
-    if (!shouldAnimate || target === null) return;
+    if (target === null) {
+      previousTargetRef.current = 0;
+      setValue(0);
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!shouldAnimate || prefersReducedMotion) {
+      previousTargetRef.current = target;
+      setValue(target);
+      return;
+    }
 
     const from = previousTargetRef.current;
+    if (from === target) {
+      setValue(target);
+      return;
+    }
+
     const duration = 1200;
     const start = performance.now();
     let frame = 0;
@@ -386,13 +460,6 @@ function useAnimatedCount(target: number | null, shouldAnimate: boolean) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [shouldAnimate, target]);
-
-  useEffect(() => {
-    if (target === null) {
-      previousTargetRef.current = 0;
-      setValue(0);
-    }
-  }, [target]);
 
   return target === null ? 0 : value;
 }

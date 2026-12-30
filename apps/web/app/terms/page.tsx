@@ -61,7 +61,7 @@ export default function TermsPage() {
           <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm">
             <div className="mb-8 border-b border-slate-100 pb-8">
               <h1 id="terms-heading" className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Terms of Service</h1>
-              <p className="mt-4 text-slate-500 font-medium">Last Updated: July 2026</p>
+              <p className="mt-4 text-slate-500 font-medium">Last Updated: December 31, 2026</p>
             </div>
 
             <div className="space-y-8 text-slate-600 leading-relaxed md:text-lg">
@@ -72,7 +72,10 @@ export default function TermsPage() {
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-4">1. Use of the Service</h2>
                 <p>
-                  GPTtoPDF provides a utility to convert publicly accessible ChatGPT shared links into PDF documents. You agree to use this service only for lawful purposes and in a manner that does not infringe the rights of, or restrict or inhibit the use and enjoyment of this service by, any third party.
+                  GPTtoPDF provides a utility to convert publicly accessible ChatGPT shared links into PDF documents. Only public share links can be processed; private conversations, account logins, and arbitrary web pages are not supported. You are responsible for having the right to share any conversation you submit, and for making sure it contains no confidential, personal, or sensitive information before you create a public share link for it. GPTtoPDF is an independent open-source project and is not affiliated with, sponsored by, or endorsed by OpenAI; ChatGPT is a trademark of OpenAI.
+                </p>
+                <p className="mt-4">
+                  You agree to use this service only for lawful purposes and in a manner that does not infringe the rights of, or restrict or inhibit the use and enjoyment of this service by, any third party.
                 </p>
               </div>
 
@@ -82,6 +85,7 @@ export default function TermsPage() {
                   You are specifically prohibited from:
                 </p>
                 <ul className="list-disc pl-6 mt-4 space-y-3">
+                  <li>Submitting share links for conversations that contain confidential, personal, or sensitive information, or content you do not have the right to share.</li>
                   <li>Automated scraping, bulk downloading, or bypassing our rate limits without explicit permission.</li>
                   <li>Using the service to process or distribute illegal, abusive, or malicious content.</li>
                   <li>Attempting to interfere with, disrupt, or gain unauthorized access to the servers or networks connected to GPTtoPDF.</li>
@@ -91,7 +95,7 @@ export default function TermsPage() {
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-4">3. Disclaimer of Warranties</h2>
                 <p>
-                  The service is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We make no warranties, expressed or implied, regarding the accuracy, reliability, or availability of the service. We do not guarantee that the generated PDFs will perfectly preserve all complex formatting in every edge case, though we strive for high quality.
+                  The service is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We make no warranties, expressed or implied, regarding the accuracy, reliability, or availability of the service. The converter reproduces supported text formatting, including headings, lists, code blocks, tables, and typeset equations where the shared page provides them, but it does not reproduce the ChatGPT interface, does not embed images from the conversation, and may decline very long or complex conversations that exceed its processing limits.
                 </p>
               </div>
 
@@ -105,7 +109,7 @@ export default function TermsPage() {
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-4">5. Intellectual Property</h2>
                 <p>
-                  We do not claim ownership over the content you convert using our tool. You retain all rights to the ChatGPT conversations you provide. The GPTtoPDF name, branding, and original code remain the property of their respective owners.
+                  We claim no ownership of, and assert no rights over, the conversation content that passes through the converter; that content remains subject to its authors&apos; rights, ChatGPT&apos;s terms, and any restrictions that apply to the shared link. You are responsible for ensuring that your use of exported material complies with those rights. The GPTtoPDF name, branding, and original code remain the property of their respective owners, and the project&apos;s source code is available under its published license.
                 </p>
               </div>
 

@@ -1,30 +1,22 @@
 export const FAQ_ITEMS = [
   {
-    q: 'How do I convert a ChatGPT shared link to PDF?',
-    a: 'In ChatGPT, click Share on your conversation to create a public link, paste it into the converter, and click Generate PDF. Your browser downloads the PDF when processing finishes.'
-  },
-  {
-    q: 'Do I need a Chrome extension or ChatGPT login?',
-    a: 'No. GPTtoPDF fetches public ChatGPT share links server-side, so no extension or login is required.'
-  },
-  {
     q: 'Is GPTtoPDF free?',
-    a: 'Yes. The converter is free and requires no signup.'
+    a: 'Yes. GPTtoPDF is free to use with no signup or browser extension required.'
   },
   {
-    q: 'Does it work on iPhone and Android?',
-    a: 'Yes. It works in mobile browsers without installing an app.'
+    q: 'How do I create a supported ChatGPT shared link?',
+    a: 'Open the conversation in ChatGPT, choose Share, and copy the public HTTPS link (for example, chatgpt.com/share/...).'
   },
   {
     q: 'Are code blocks, tables, and math equations preserved?',
-    a: 'Yes. The renderer formats headings, lists, code blocks, tables, and LaTeX math (via MathJax) for print.'
+    a: 'Common headings, lists, code blocks, tables, and LaTeX equations are typeset for print, using KaTeX as the primary math engine with MathJax as a fallback for environments KaTeX does not support.'
   },
   {
-    q: 'Why did my link fail or get rejected?',
-    a: 'Only public HTTPS share links from chatgpt.com/share/... or chat.openai.com/share/... are accepted. Private chat URLs (/c/...), deleted links, and very long conversations that exceed serverless limits will fail.'
+    q: 'Why did my link fail to convert?',
+    a: 'Only public HTTPS share links are supported. Private (/c/...) URLs, deleted links, and very long chats may fail. See the How to Use guide for troubleshooting.'
   },
   {
-    q: 'Are my ChatGPT links or PDFs stored?',
-    a: 'No. GPTtoPDF does not intentionally save conversation contents or generated PDFs in a database or file storage. Hosting and analytics systems may retain standard operational metadata.'
+    q: 'Are my conversations or PDFs stored?',
+    a: 'GPTtoPDF does not intentionally save conversation contents or generated PDFs. Browser storage holds preference and consent choices, optional analytics use pseudonymous identifiers, and hosting and analytics systems retain standard operational metadata. Avoid sharing sensitive data.'
   }
 ];
