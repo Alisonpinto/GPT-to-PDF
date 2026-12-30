@@ -39,19 +39,19 @@ export default function BlogIndexPage() {
       <Navbar />
       <main className="px-4 py-12">
         <div className="mx-auto max-w-3xl">
-          <h1 className="text-4xl font-extrabold">GPTtoPDF Guides</h1>
-          <p className="mt-4 text-lg text-slate-600">
+          <h1 className="text-4xl font-extrabold text-slate-900 dark:text-[#fcfcfc]">GPTtoPDF Guides</h1>
+          <p className="mt-4 text-lg text-slate-600 dark:text-[#a1a9b1]">
             Practical guides for exporting ChatGPT conversations as readable PDFs.
           </p>
           <div className="mt-10 space-y-5">
             {posts.map(([title, href, description]) => (
-              <article key={href} className="rounded-2xl border border-slate-200 p-6">
+              <article key={href} className="rounded-2xl border border-slate-200 dark:border-[#42464a] dark:bg-[#292c30] p-6">
                 <h2 className="text-xl font-bold">
-                  <Link href={href} className="text-blue-700 hover:underline">
+                  <Link href={href} className="text-blue-700 dark:text-[#3daee9] hover:underline">
                     {title}
                   </Link>
                 </h2>
-                <p className="mt-2 text-slate-600">{description}</p>
+                <p className="mt-2 text-slate-600 dark:text-[#a1a9b1]">{description}</p>
               </article>
             ))}
           </div>

@@ -81,8 +81,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();`
+          }}
+        />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9624450682944953"
@@ -97,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "yh0vyc2v5z");`}
         </Script>
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
           {children}
         </div>
         <ApologyModal />

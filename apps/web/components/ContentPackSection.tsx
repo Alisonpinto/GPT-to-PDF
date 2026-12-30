@@ -13,29 +13,29 @@ export default function ContentPackSection() {
         </p>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Code Blocks and Tables</h3>
+        <article className="rounded-xl border border-slate-200 dark:border-[#42464a] dark:bg-[#292c30] p-6">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-[#fcfcfc]">Code Blocks and Tables</h3>
           <p className="mt-2">
             Browser print (Ctrl+P) struggles with horizontally scrollable code boxes and wide tables. GPTtoPDF wraps code cleanly and
             sizes tables to fit within PDF page margins.
           </p>
         </article>
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Math Equations</h3>
+        <article className="rounded-xl border border-slate-200 dark:border-[#42464a] dark:bg-[#292c30] p-6">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-[#fcfcfc]">Math Equations</h3>
           <p className="mt-2">
             Inline and display LaTeX formulas are rendered server-side with MathJax before generating the PDF, keeping equations sharp and
             readable on paper.
           </p>
         </article>
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">Public Share Links Only</h3>
+        <article className="rounded-xl border border-slate-200 dark:border-[#42464a] dark:bg-[#292c30] p-6">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-[#fcfcfc]">Public Share Links Only</h3>
           <p className="mt-2">
             Paste any public ChatGPT share link (chatgpt.com/share/... or chat.openai.com/share/...). No browser extension or ChatGPT
             login is required.
           </p>
         </article>
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h3 className="text-lg font-bold text-slate-900">No Conversation Storage</h3>
+        <article className="rounded-xl border border-slate-200 dark:border-[#42464a] dark:bg-[#292c30] p-6">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-[#fcfcfc]">No Conversation Storage</h3>
           <p className="mt-2">
             Your conversation is processed in memory to generate the PDF and streamed back to your browser. GPTtoPDF does not
             intentionally save your chat contents or generated PDFs.

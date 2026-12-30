@@ -26,6 +26,7 @@
   --color-bg: #FAFAFA;
   --color-surface: #FFFFFF;
   --color-surface-raised: #FFFFFF;
+  --color-input-bg: #FFFFFF;
   --color-border: rgba(0, 0, 0, 0.08);
   --color-border-strong: rgba(0, 0, 0, 0.15);
   --color-text-primary: #0F0F0F;
@@ -81,6 +82,104 @@
   --max-width-wide: 960px;
 
   color-scheme: light;
+}
+
+[data-theme="dark"],
+.dark {
+  --color-bg: #232629;
+  --color-surface: #292c30;
+  --color-surface-raised: #31363b;
+  --color-input-bg: #1b1e20;
+  --color-border: #42464a;
+  --color-border-strong: #53585d;
+  --color-text-primary: #fcfcfc;
+  --color-text-secondary: #eff0f1;
+  --color-text-tertiary: #a1a9b1;
+  --color-accent: #3daee9;
+  --color-accent-hover: #2980b9;
+  --color-accent-subtle: rgba(61, 174, 233, 0.14);
+  --color-accent-text: #3daee9;
+  --color-success: #2ecc71;
+  --color-success-bg: rgba(46, 204, 113, 0.12);
+  --color-error: #da4453;
+  --color-error-bg: rgba(218, 68, 83, 0.14);
+  --color-warning: #f67400;
+  --color-warning-bg: rgba(246, 116, 0, 0.14);
+  --color-neutral-50: #292c30;
+  --color-neutral-100: #31363b;
+  --color-neutral-200: #3b4045;
+  --color-neutral-300: #42464a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 10px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+  --shadow-focus: 0 0 0 3px rgba(61, 174, 233, 0.25);
+
+  color-scheme: dark;
+}
+
+html.dark .navbar {
+  background: rgba(35, 38, 41, 0.92) !important;
+  border-bottom-color: #42464a !important;
+}
+
+html.dark .navbar-brand {
+  color: #fcfcfc;
+}
+
+html.dark .navbar-link {
+  color: #a1a9b1;
+}
+
+html.dark .navbar-link:hover {
+  color: #fcfcfc;
+  background: #31363b;
+}
+
+/* Global Breeze Dark overrides for subpage cards, typography, code badges, and borders */
+html.dark .bg-white,
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .card {
+  background-color: #292c30 !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-gray-200,
+html.dark .border-slate-100 {
+  border-color: #42464a !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-gray-900,
+html.dark .text-slate-800 {
+  color: #fcfcfc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-gray-700 {
+  color: #cfd5dc !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-gray-600,
+html.dark .text-slate-500,
+html.dark .text-gray-500 {
+  color: #a1a9b1 !important;
+}
+
+html.dark code:not(pre code) {
+  background-color: #1b1e20 !important;
+  border: 1px solid #42464a;
+  color: #eff0f1 !important;
+}
+
+html.dark nav[aria-label="Breadcrumb"] a,
+html.dark nav[aria-label="Breadcrumb"] span {
+  color: #a1a9b1;
+}
+
+html.dark nav[aria-label="Breadcrumb"] a:hover {
+  color: #fcfcfc;
 }
 
 html, body { height: 100%; }
