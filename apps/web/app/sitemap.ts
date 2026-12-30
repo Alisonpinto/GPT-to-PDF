@@ -29,6 +29,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6
     },
     {
+      url: `${siteUrl}/support`,
+      changeFrequency: 'monthly',
+      priority: 0.5
+    },
+    {
       url: `${siteUrl}/how-to-use`,
       changeFrequency: 'monthly',
       priority: 0.8
