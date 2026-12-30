@@ -96,6 +96,7 @@ export default function Footer() {
                 <a href="/#faq" className="link footer-link">FAQ</a>
                 <a href="/about" className="link footer-link">About</a>
                 <a href="/blog" className="link footer-link">Guides</a>
+                <a href="/support" className="link footer-link">Support</a>
                 <a href="/contact" className="link footer-link">Contact</a>
               </nav>
             </div>

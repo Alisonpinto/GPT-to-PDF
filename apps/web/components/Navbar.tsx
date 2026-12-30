@@ -11,6 +11,7 @@ export default function Navbar() {
           <a href="/how-to-use" className="navbar-link">How to use</a>
           <a href="/#faq" className="navbar-link">FAQ</a>
           <a href="/blog" className="navbar-link">Guides</a>
+          <a href="/support" className="navbar-link">Support</a>
           <a href="/contact" className="navbar-link">Contact</a>
           <ThemeToggle />
         </div>
