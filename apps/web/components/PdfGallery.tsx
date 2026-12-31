@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 
 type GalleryItem = {
   src: string;
@@ -13,35 +12,35 @@ type GalleryItem = {
 
 const ITEMS: GalleryItem[] = [
   {
-    src: '/sample1.png',
+    src: '/sample1.webp',
     width: 719,
     height: 910,
     alt: 'GPTtoPDF output page 2: "Understanding Modern Computing" showing typeset mass-energy equivalence equation E=mc² and quadratic formula with section headings and bullet lists',
     caption: 'Mathematical equations — E=mc², quadratic formula'
   },
   {
-    src: '/sample2.png',
+    src: '/sample2.webp',
     width: 717,
     height: 908,
     alt: 'GPTtoPDF output page 3: integral calculus notation, 3×3 matrix A and its transpose, continued from the same multi-page document',
     caption: 'Matrices and integral calculus across pages'
   },
   {
-    src: '/sample3.png',
+    src: '/sample3.webp',
     width: 714,
     height: 688,
     alt: 'GPTtoPDF output showing a Python binary search implementation in a monospace code block, followed by the program output and a Complexity Analysis heading',
     caption: 'Python code block with output'
   },
   {
-    src: '/sample4.png',
+    src: '/sample4.webp',
     width: 716,
     height: 911,
     alt: 'GPTtoPDF output page 6: algorithm performance comparison table for Linear Search, Binary Search, Merge Sort and Quicksort, with a Big-O inequality equation',
     caption: 'Algorithm comparison table and Big-O notation'
   },
   {
-    src: '/sample5.png',
+    src: '/sample5.webp',
     width: 715,
     height: 911,
     alt: 'GPTtoPDF output page 7: ASCII system architecture diagram showing CPU→Cache→RAM→SSD hierarchy, component responsibilities table, and Software Engineering Principles heading',
@@ -57,7 +56,6 @@ export default function PdfGallery() {
 
   const total = ITEMS.length;
 
-  // scroll the track so item[index] is exactly the leftmost visible slide
   const scrollTo = useCallback((index: number) => {
     const track = trackRef.current;
     if (!track) return;
@@ -68,15 +66,15 @@ export default function PdfGallery() {
   }, []);
 
   const prev = useCallback(() => {
-    const next = (current - 1 + total) % total;
-    setCurrent(next);
-    scrollTo(next);
+    const n = (current - 1 + total) % total;
+    setCurrent(n);
+    scrollTo(n);
   }, [current, total, scrollTo]);
 
   const next = useCallback(() => {
-    const next = (current + 1) % total;
-    setCurrent(next);
-    scrollTo(next);
+    const n = (current + 1) % total;
+    setCurrent(n);
+    scrollTo(n);
   }, [current, total, scrollTo]);
 
   // keep dots in sync when the user swipes natively
@@ -87,10 +85,9 @@ export default function PdfGallery() {
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const scrollLeft = track.scrollLeft;
         const slideWidth = track.clientWidth;
         if (slideWidth > 0) {
-          const idx = Math.round(scrollLeft / slideWidth);
+          const idx = Math.round(track.scrollLeft / slideWidth);
           setCurrent(Math.min(Math.max(idx, 0), total - 1));
         }
       });
@@ -102,19 +99,18 @@ export default function PdfGallery() {
     };
   }, [total]);
 
-  // close lightbox on Escape
+  // keyboard for lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIndex(null);
       if (e.key === 'ArrowRight') setLightboxIndex((i) => i === null ? null : (i + 1) % total);
-      if (e.key === 'ArrowLeft') setLightboxIndex((i) => i === null ? null : (i - 1 + total) % total);
+      if (e.key === 'ArrowLeft')  setLightboxIndex((i) => i === null ? null : (i - 1 + total) % total);
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [lightboxIndex, total]);
 
-  // trap focus inside lightbox
   useEffect(() => {
     if (lightboxIndex !== null) {
       lightboxRef.current?.focus();
@@ -130,7 +126,7 @@ export default function PdfGallery() {
   return (
     <>
       <div className="pdf-gallery">
-        {/* Track — one slide = 100% container width, no gap */}
+        {/* Track — one slide = 100% of the container */}
         <div
           className="pdf-gallery-track"
           ref={trackRef}
@@ -145,14 +141,15 @@ export default function PdfGallery() {
                 aria-label={`Expand: ${it.caption}`}
                 onClick={() => setLightboxIndex(i)}
               >
-                <Image
+                {/* Plain <img> pointing directly to /public WebP — no optimizer needed */}
+                <img
                   src={it.src}
                   alt={it.alt}
                   width={it.width}
                   height={it.height}
                   loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   className="pdf-preview-img"
-                  sizes="(max-width: 480px) 100vw, 480px"
                 />
               </button>
               <p className="pdf-preview-caption">{it.caption}</p>
@@ -162,12 +159,7 @@ export default function PdfGallery() {
 
         {/* Controls */}
         <div className="pdf-gallery-controls" aria-label="Gallery navigation">
-          <button
-            type="button"
-            className="pdf-gallery-btn"
-            onClick={prev}
-            aria-label="Previous PDF example"
-          >
+          <button type="button" className="pdf-gallery-btn" onClick={prev} aria-label="Previous PDF example">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path d="M11 4L6 9l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
@@ -187,12 +179,7 @@ export default function PdfGallery() {
             ))}
           </div>
 
-          <button
-            type="button"
-            className="pdf-gallery-btn"
-            onClick={next}
-            aria-label="Next PDF example"
-          >
+          <button type="button" className="pdf-gallery-btn" onClick={next} aria-label="Next PDF example">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path d="M7 4l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
@@ -222,13 +209,14 @@ export default function PdfGallery() {
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
             </button>
-            <Image
+            <img
               src={item.src}
               alt={item.alt}
               width={item.width}
               height={item.height}
+              loading="eager"
+              decoding="async"
               className="pdf-lightbox-img"
-              priority
             />
             <p className="pdf-lightbox-caption">{item.caption}</p>
             <div className="pdf-lightbox-nav">
@@ -261,14 +249,11 @@ export default function PdfGallery() {
       )}
 
       <style>{`
-        /* ── Gallery wrapper ─────────────── */
         .pdf-gallery {
           max-width: 480px;
           margin: 0 auto;
           width: 100%;
         }
-
-        /* ── Track — one-slide-at-a-time ─── */
         .pdf-gallery-track {
           display: flex;
           gap: 0;
@@ -277,11 +262,8 @@ export default function PdfGallery() {
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
         }
-        .pdf-gallery-track::-webkit-scrollbar {
-          display: none;
-        }
+        .pdf-gallery-track::-webkit-scrollbar { display: none; }
 
-        /* Each slide = exactly 100% of the track (container) width */
         .pdf-preview {
           flex: 0 0 100%;
           width: 100%;
@@ -291,9 +273,8 @@ export default function PdfGallery() {
           gap: 10px;
         }
 
-        /* ── Preview card ───────────────── */
-        /* Fixed aspect-ratio container keyed to the tallest image (719×910).
-           Shorter images (sample3: 714×688) are centered inside without layout shift. */
+        /* Fixed-height container keyed to tallest image ratio (719×910).
+           sample3 (688px tall) is centered without causing layout shift. */
         .pdf-preview-btn {
           aspect-ratio: 719 / 910;
           width: 100%;
@@ -318,7 +299,6 @@ export default function PdfGallery() {
           outline-offset: 3px;
         }
 
-        /* dark theme cards */
         :global([data-theme="dark"]) .pdf-preview-btn,
         :global(.dark) .pdf-preview-btn {
           background: var(--color-surface);
@@ -330,7 +310,6 @@ export default function PdfGallery() {
           box-shadow: 0 4px 16px rgba(0,0,0,0.45);
         }
 
-        /* Image: contained inside the fixed-height button, no layout shift */
         .pdf-preview-img {
           max-width: 100%;
           max-height: 100%;
@@ -341,7 +320,6 @@ export default function PdfGallery() {
           border-radius: calc(var(--radius-md) - 2px);
           box-shadow: 0 1px 4px rgba(30,41,59,0.12);
         }
-
         .pdf-preview-caption {
           margin: 0;
           font-size: var(--text-sm);
@@ -350,7 +328,6 @@ export default function PdfGallery() {
           line-height: 1.4;
         }
 
-        /* ── Controls ───────────────────── */
         .pdf-gallery-controls {
           display: flex;
           align-items: center;
@@ -403,12 +380,11 @@ export default function PdfGallery() {
           outline-offset: 2px;
         }
 
-        /* ── Lightbox ───────────────────── */
         .pdf-lightbox {
           position: fixed;
           inset: 0;
           z-index: 200;
-          background: rgba(15, 23, 42, 0.78);
+          background: rgba(15,23,42,0.78);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -442,9 +418,7 @@ export default function PdfGallery() {
           z-index: 10;
           transition: background var(--transition-fast);
         }
-        .pdf-lightbox-close:hover {
-          background: rgba(15,23,42,0.85);
-        }
+        .pdf-lightbox-close:hover { background: rgba(15,23,42,0.85); }
         .pdf-lightbox-close:focus-visible {
           outline: 2px solid #3daee9;
           outline-offset: 2px;
