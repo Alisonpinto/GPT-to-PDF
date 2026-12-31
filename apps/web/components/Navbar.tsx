@@ -6,7 +6,17 @@ export default function Navbar() {
   return (
     <nav aria-label="Primary navigation" className="navbar">
       <div className="site-container navbar-inner">
-        <a href="/" className="navbar-brand">GPT to PDF</a>
+        <a href="/" className="navbar-brand">
+          <img
+            src="/favicon.svg"
+            alt=""
+            aria-hidden="true"
+            width="30"
+            height="30"
+            className="navbar-logo"
+          />
+          <span>GPT to PDF</span>
+        </a>
         <div className="navbar-links">
           <a href="/how-to-use" className="navbar-link">How to use</a>
           <a href="/#faq" className="navbar-link">FAQ</a>
@@ -23,7 +33,7 @@ export default function Navbar() {
           position: sticky;
           top: 0;
           z-index: 50;
-          background: rgba(250, 250, 250, 0.92);
+          background: rgba(221, 227, 234, 0.92);
           border-bottom: 1px solid var(--color-border);
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
@@ -50,6 +60,7 @@ export default function Navbar() {
           flex: 0 0 auto;
           display: inline-flex;
           align-items: center;
+          gap: 8px;
           font-family: var(--font-mono);
           font-size: clamp(11px, 3.3vw, var(--text-sm));
           font-weight: 500;
@@ -58,6 +69,18 @@ export default function Navbar() {
           letter-spacing: -0.02em;
           text-decoration: none;
           white-space: nowrap;
+        }
+
+        .navbar-logo {
+          display: block;
+          width: 30px;
+          height: 30px;
+          padding: 2px;
+          box-sizing: border-box;
+          border-radius: var(--radius-sm);
+          border: 1px solid var(--color-border);
+          background: var(--color-surface);
+          flex: 0 0 auto;
         }
 
         .navbar-links {
@@ -92,6 +115,11 @@ export default function Navbar() {
 
         /* Tighter spacing so the row never wraps or overflows on small phones */
         @media (max-width: 360px) {
+          .navbar-logo {
+            width: 24px;
+            height: 24px;
+          }
+
           .navbar-inner {
             gap: 8px;
           }

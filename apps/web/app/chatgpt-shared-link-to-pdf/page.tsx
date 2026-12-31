@@ -109,7 +109,7 @@ export default function ChatGPTSharedLinkPage() {
     <div>
       <Navbar />
 
-      <main className="pt-6 pb-12">
+      <main className="pt-6">
         <section id="hero" className="px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center">
@@ -205,12 +205,13 @@ export default function ChatGPTSharedLinkPage() {
           </div>
         </section>
 
-        <Footer />
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       </main>
+
+        <Footer />
     </div>
   );
 }

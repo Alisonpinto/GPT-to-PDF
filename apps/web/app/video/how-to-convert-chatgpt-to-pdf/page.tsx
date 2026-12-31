@@ -125,10 +125,11 @@ export default function VideoWatchPage() {
           </div>
         </section>
 
-        <Footer />
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoObjectLd) }} />
       </main>
+
+        <Footer />
     </div>
   );
 }

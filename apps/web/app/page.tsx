@@ -5,6 +5,7 @@ import './page.css';
 import Navbar from '../components/Navbar';
 import HeroInputCard from '../components/HeroInputCard';
 import FAQ from '../components/FAQ';
+import PdfGallery from '../components/PdfGallery';
 import { FAQ_ITEMS } from '../lib/seo';
 import Footer from '../components/Footer';
 import { siteUrl } from '../lib/branding';
@@ -169,6 +170,14 @@ export default function Page() {
             Supported share URL formats and limits are documented in the{' '}
             <Link href="/chatgpt-shared-link-to-pdf" className="link">Shared-link guide</Link>.
           </p>
+        </section>
+
+        <section id="samples" className="site-container home-section section-wide">
+          <div className="section-intro">
+            <h2 className="section-heading">See what your PDF looks like</h2>
+            <p className="section-subtext">Real examples generated using GPTtoPDF.</p>
+          </div>
+          <PdfGallery />
         </section>
 
         <section id="privacy" className="site-container home-section section-wide">

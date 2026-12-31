@@ -1,7 +1,5 @@
 .home-page {
-  background:
-    radial-gradient(circle at top, rgba(29, 78, 216, 0.04), transparent 36%),
-    linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+  background: #DDE3EA;
 }
 
 html.dark .home-page {
@@ -228,6 +226,13 @@ html.dark .home-page .privacy-item {
   letter-spacing: -0.04em;
   margin: 0;
   line-height: 1.12;
+}
+
+.section-subtext {
+  margin: 0;
+  font-size: clamp(14px, 1.1vw, 16px);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
 }
 
 .seo-body {

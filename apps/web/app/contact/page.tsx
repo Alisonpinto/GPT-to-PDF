@@ -48,7 +48,7 @@ export default function ContactPage() {
     <div>
       <Navbar />
 
-      <main className="pt-6 pb-16">
+      <main className="pt-6">
         <nav aria-label="Breadcrumb" className="px-4 mt-4 mb-6">
           <div className="max-w-3xl mx-auto text-sm text-slate-500 font-medium flex items-center gap-2">
             <Link href="/" className="hover:text-slate-900 transition-colors">Home</Link>
@@ -94,10 +94,11 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <Footer />
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       </main>
+
+        <Footer />
     </div>
   );
 }
