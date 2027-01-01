@@ -399,10 +399,6 @@ export default function Footer() {
   );
 }
 
-function varWeight(name: 'regular'|'medium') {
-  return name === 'medium' ? 500 : 400;
-}
-
 function formatNumber(value: number) {
   return new Intl.NumberFormat('en-US').format(value);
 }

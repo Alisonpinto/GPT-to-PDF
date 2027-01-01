@@ -1584,9 +1584,6 @@ export async function getDecisionCenter(): Promise<DecisionCenterData> {
     const overview = await getOverviewSnapshot(range);
     const previous = await getOverviewSnapshot(range, resolveComparisonRange(range));
     
-    const browsers = await getDimensionPerformanceBreakdown('browser', range);
-    const slowestBrowser = browsers.find(b => b.successRate < 90) || browsers[0];
-    
     const landingPages = await getDimensionPerformanceBreakdown('landingPath', range);
     const worstPage = [...landingPages].sort((a,b) => a.successRate - b.successRate)[0];
 

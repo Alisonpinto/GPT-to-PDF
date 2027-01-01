@@ -46,6 +46,17 @@ const COST_ITEMS = [
   }
 ];
 
+const githubSponsorsUrl = process.env.NEXT_PUBLIC_GITHUB_SPONSORS_URL;
+let validGithubSponsorsUrl: string | null = null;
+if (githubSponsorsUrl) {
+  try {
+    const parsedUrl = new URL(githubSponsorsUrl);
+    if (parsedUrl.protocol === 'https:') validGithubSponsorsUrl = parsedUrl.toString();
+  } catch {
+    validGithubSponsorsUrl = null;
+  }
+}
+
 export default function SupportPage() {
   return (
     <div>
@@ -67,6 +78,35 @@ export default function SupportPage() {
           </header>
 
           <SupportContributionCard />
+
+          <section
+            aria-labelledby="github-sponsors-heading"
+            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-sm)] sm:p-8"
+          >
+            <h2
+              id="github-sponsors-heading"
+              className="text-lg font-semibold text-[var(--color-text-primary)]"
+            >
+              Outside India? Support with GitHub Sponsors
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              International supporters can contribute securely through GitHub Sponsors.
+            </p>
+            {validGithubSponsorsUrl ? (
+              <a
+                href={validGithubSponsorsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex rounded-xl bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+              >
+                Visit GitHub Sponsors
+              </a>
+            ) : (
+              <p role="status" className="mt-4 text-sm text-[var(--color-text-tertiary)]">
+                GitHub Sponsors is not configured yet.
+              </p>
+            )}
+          </section>
 
           <section aria-labelledby="where-contributions-go" className="space-y-5">
             <h2

@@ -3,6 +3,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum SupportContributionStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -380,4 +386,23 @@ model RateLimitBudget {
   accepted Int      @default(0)
 
   @@id([scope, day])
+}
+
+model SupportContribution {
+  id                 String                     @id @default(uuid())
+  attemptId          String                     @unique(map: "SupportContribution_attemptId_key")
+  displayName        String?
+  amountPaise        Int
+  currency           String                     @default("INR")
+  provider           String                     @default("UPI")
+  referenceHash      String
+  encryptedReference String
+  status             SupportContributionStatus  @default(PENDING)
+  isPublic           Boolean                    @default(false)
+  createdAt          DateTime                   @default(now()) @db.Timestamptz(3)
+  verifiedAt         DateTime?                  @db.Timestamptz(3)
+  verifiedBy         String?
+
+  @@index([status, createdAt], map: "SupportContribution_status_createdAt_idx")
+  @@index([referenceHash, status], map: "SupportContribution_referenceHash_status_idx")
 }

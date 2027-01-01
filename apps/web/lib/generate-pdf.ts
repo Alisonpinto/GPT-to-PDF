@@ -252,8 +252,8 @@ function protectMarkdownCode(source: string): { source: string; restore: (value:
 
 /**
  * Converts LaTeX delimiter styles that remark-parse would destroy via
- * CommonMark backslash-escape processing into remark-math's expected
- * $$ / $ syntax BEFORE the markdown processor sees the string.
+ * CommonMark backslash-escape processing into the custom math renderer's
+ * expected $$ / $ syntax BEFORE the markdown processor sees the string.
  *
  * Must run AFTER HTML→Markdown extraction and BEFORE remarkParse.
  *

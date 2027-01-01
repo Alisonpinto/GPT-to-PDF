@@ -98,7 +98,6 @@ export default function HeroInputCard() {
   const [error, setError] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [showLongNotice, setShowLongNotice] = useState(false);
   const [showExtendedWaitNotice, setShowExtendedWaitNotice] = useState(false);
   const [exportStats, setExportStats] = useState<ExportStats | null>(null);
   const [kittenMessage, setKittenMessage] = useState(KITTEN_MESSAGES[0]);
@@ -227,7 +226,6 @@ export default function HeroInputCard() {
     setLoading(true);
     setExportStatus('loading');
     setElapsedSeconds(0);
-    setShowLongNotice(false);
     setShowExtendedWaitNotice(false);
     setExportStats(null);
     setKittenMessage(KITTEN_MESSAGES[0]);
@@ -237,7 +235,6 @@ export default function HeroInputCard() {
       if (!mountedRef.current) return;
       const elapsed = Math.floor((Date.now() - startedAt) / 1000);
       setElapsedSeconds(elapsed);
-      if (elapsed * 1000 >= LONG_CONVERSATION_NOTICE_DELAY_MS) setShowLongNotice(true);
       if (elapsed * 1000 >= EXTENDED_WAIT_NOTICE_DELAY_MS) setShowExtendedWaitNotice(true);
     }, 1000);
     const messageTimer = setInterval(() => {

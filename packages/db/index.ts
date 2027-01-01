@@ -5,8 +5,9 @@ declare global {
   var prisma: PrismaClient | undefined;
 }
 
+// Prisma query logs can include parameters, including encrypted support references.
 const prismaOptions: Prisma.PrismaClientOptions = {
-  log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error']
+  log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error']
 } as const;
 
 function createPrismaClient() {

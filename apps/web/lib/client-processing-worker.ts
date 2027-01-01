@@ -1,5 +1,4 @@
 import {
-  prepareCanonicalDocument,
   type ClientProcessingResult,
   type PreparedDocument
 } from './client-document-processing';

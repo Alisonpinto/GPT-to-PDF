@@ -12,7 +12,7 @@ type FallbackWindow = {
 
 const FALLBACK_WINDOW_STORE = new Map<string, FallbackWindow>();
 
-type Scope = 'generate' | 'stats' | 'telemetry';
+type Scope = 'generate' | 'stats' | 'telemetry' | 'support';
 
 type RateLimitDecision = {
   success: boolean;
@@ -75,7 +75,8 @@ export function runFallbackWindow(key: string, limit: number, windowMs: number):
 const budgets = {
   generate: 1000,
   stats: 20000,
-  telemetry: 5000
+  telemetry: 5000,
+  support: 10000
 } as const;
 
 function unavailable(): RateLimitDecision {
@@ -211,6 +212,16 @@ async function enforceLimit(
       );
     }
 
+    if (scope === 'support') {
+      const short = runFallbackWindow(
+        `support:burst:${identity}`, 5, 60000
+      );
+      if (!short.success) return short;
+      return runFallbackWindow(
+        `support:daily:${identity}`, 20, 86400000
+      );
+    }
+
     return runFallbackWindow(
       `${scope}:${identity}`,
       scope === 'stats' ? 60 : 10,
@@ -266,6 +277,10 @@ export function enforceStatsRateLimit(ip: string) {
 
 export function enforceTelemetryRateLimit(ip: string) {
   return enforceLimit('telemetry', ip);
+}
+
+export function enforceSupportRateLimit(ip: string) {
+  return enforceLimit('support', ip);
 }
 
 function createConcurrencyLimiter(maximum: number) {
